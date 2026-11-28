@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>ClipNest</AssemblyName>
+    <RootNamespace>ClipNest.App</RootNamespace>
+    <ApplicationIcon>Assets\ClipNest.ico</ApplicationIcon>
+    <!-- 构建结果统一放到根目录 dist\ClipNest，不再使用 bin\Release -->
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\dist\ClipNest\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ClipNest.Core\ClipNest.Core.csproj" />
+    <ProjectReference Include="..\ClipNest.Storage\ClipNest.Storage.csproj" />
+    <ProjectReference Include="..\ClipNest.Capture\ClipNest.Capture.csproj" />
+    <ProjectReference Include="..\ClipNest.Ocr\ClipNest.Ocr.csproj" />
+    <ProjectReference Include="..\ClipNest.Archive\ClipNest.Archive.csproj" />
+  </ItemGroup>
+
+</Project>

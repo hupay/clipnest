@@ -1,0 +1,615 @@
+<title>随手存 需求与选型</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f2f5f3; --surface:#ffffff; --surface-2:#edf2ef; --surface-3:#e2e8e5;
+  --fg:#111716; --fg-2:#39433f; --muted:#66736e;
+  --line:#dce3df; --line-strong:#c8d2cd;
+  --accent:#0f766e; --accent-soft:#d7efea; --accent-ink:#0a4f49; --accent-fg:#ffffff;
+  --warn:#9a6212; --danger:#b42318;
+  --sans:"Manrope","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --shadow:0 1px 2px rgba(17,29,26,.05), 0 18px 44px rgba(17,29,26,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0e0d; --surface:#121817; --surface-2:#182120; --surface-3:#212b29;
+    --fg:#e9eeec; --fg-2:#c4ceca; --muted:#8d9b96;
+    --line:#24302d; --line-strong:#33413d;
+    --accent:#3ec9b4; --accent-soft:#12352f; --accent-ink:#8fe6d8; --accent-fg:#052a24;
+    --warn:#e0a458; --danger:#e5766b;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 22px 52px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0e0d; --surface:#121817; --surface-2:#182120; --surface-3:#212b29;
+  --fg:#e9eeec; --fg-2:#c4ceca; --muted:#8d9b96;
+  --line:#24302d; --line-strong:#33413d;
+  --accent:#3ec9b4; --accent-soft:#12352f; --accent-ink:#8fe6d8; --accent-fg:#052a24;
+  --warn:#e0a458; --danger:#e5766b;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 22px 52px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(900px 520px at 82% -6%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
+    var(--bg);
+  color:var(--fg);
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-block:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent-soft);color:var(--accent-ink)}
+
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb, var(--bg) 86%, transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:11px;padding:11px 20px}
+.mark{width:26px;height:26px;color:var(--accent);flex:none}
+.tb-name{font-weight:800;letter-spacing:.04em;font-size:13.5px}
+.tb-sub{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.tb-spacer{flex:1}
+.tb-link{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--fg-2);border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;white-space:nowrap}
+.tb-link:hover{text-decoration:none;border-color:var(--accent);color:var(--accent-ink)}
+.tb-link svg{width:13px;height:13px}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 90px}
+
+.hero{padding:58px 0 34px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+h1{font-size:clamp(42px,7vw,68px);line-height:1.01;letter-spacing:-.045em;margin:14px 0 0;font-weight:800;text-wrap:balance}
+.lede{font-size:17px;line-height:1.7;color:var(--fg-2);max-width:60ch;margin:18px 0 0}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--fg-2);border-radius:99px;padding:4px 10px}
+.badge.accent{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--accent-ink)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.hero-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:32px}
+.hero-meta > div{background:var(--surface);padding:14px 16px 15px}
+.hero-meta span{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hero-meta strong{display:block;margin-top:5px;font-size:13.5px;letter-spacing:-.01em}
+
+.toc{display:flex;gap:7px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.toc a{font-size:11.5px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 11px;color:var(--fg-2)}
+.toc a:hover{border-color:var(--accent);color:var(--accent-ink);text-decoration:none}
+.toc a b{font-family:var(--mono);font-size:9.5px;color:var(--accent);margin-right:5px}
+
+section{padding:46px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
+.sec-head{display:flex;align-items:baseline;gap:13px}
+.sec-index{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--accent);flex:none}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:800;text-wrap:balance}
+.sec-sub{margin:8px 0 28px 37px;color:var(--muted);font-size:12.5px;max-width:70ch}
+h3{font-size:15.5px;letter-spacing:-.01em;margin:32px 0 11px;font-weight:700}
+h3:first-of-type{margin-top:6px}
+p{margin:0 0 12px;line-height:1.78}
+.lead{font-size:15px;color:var(--fg-2);max-width:72ch}
+ul.plain,ol.plain{margin:0 0 14px;padding-left:19px;line-height:1.85;color:var(--fg-2)}
+ul.plain li::marker{color:var(--accent)}
+ol.plain li::marker{color:var(--accent);font-family:var(--mono);font-size:.88em}
+strong{font-weight:700;color:var(--fg)}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--fg-2);word-break:break-word}
+pre{margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:var(--fg-2);tab-size:2}
+pre b{color:var(--accent-ink);font-weight:600}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:11px;margin:14px 0 4px}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px 16px 17px}
+.card .num{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--accent);font-weight:600}
+.card h4{margin:7px 0 6px;font-size:13.5px;font-weight:700}
+.card p{margin:0;font-size:11.5px;line-height:1.66;color:var(--muted)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:740px}
+th{text-align:left;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 13px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55;color:var(--fg-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--fg);font-weight:600}
+td.mono,th.mono{font-family:var(--mono);font-size:10.5px;font-weight:400}
+.table-note{font-size:10.5px;color:var(--muted);margin:7px 0 0;font-family:var(--mono)}
+
+.pill{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.04em;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.p0{background:var(--accent);color:var(--accent-fg)}
+.p1{background:var(--accent-soft);color:var(--accent-ink)}
+.p2{border:1px solid var(--line-strong);color:var(--muted);background:transparent}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:9px;margin:14px 0 6px}
+.stat{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 14px}
+.stat b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:3px;font-size:10px;color:var(--muted);line-height:1.45}
+.stat em{font-style:normal;font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:5px}
+
+.callout{border:1px solid color-mix(in srgb, var(--accent) 32%, var(--line));background:color-mix(in srgb, var(--accent) 7%, var(--surface));border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px 17px;margin:16px 0 8px}
+.callout h4{margin:0 0 9px;font-size:13px;color:var(--accent-ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.callout h4 svg{width:15px;height:15px;flex:none}
+.callout ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.85;color:var(--fg-2)}
+.callout li::marker{color:var(--accent);font-family:var(--mono);font-size:.86em}
+.callout p:last-child{margin-bottom:0}
+
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);margin:14px 0}
+.step{padding:15px 14px 16px;border-right:1px solid var(--line);position:relative;min-width:0}
+.step:last-child{border-right:0}
+.step .n{display:block;font-family:var(--mono);font-size:9.5px;color:var(--accent);letter-spacing:.1em;margin-bottom:7px}
+.step b{display:block;font-size:12px;margin-bottom:4px}
+.step span{display:block;font-size:10.5px;line-height:1.55;color:var(--muted)}
+
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin:14px 0}
+.mod{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:12px 14px}
+.mod b{display:block;font-family:var(--mono);font-size:11px;color:var(--accent-ink);margin-bottom:3px}
+.mod span{font-size:11px;color:var(--muted);line-height:1.5}
+
+.score-rows{display:flex;flex-direction:column;gap:3px;margin:14px 0 6px}
+.score-row{display:grid;grid-template-columns:132px minmax(0,1fr) 54px;align-items:center;gap:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+.score-row:last-child{border-bottom:0}
+.score-row .name{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score-row .name small{display:block;font-family:var(--mono);font-size:8.5px;color:var(--muted);font-weight:400;letter-spacing:.05em}
+.score-track{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden;min-width:0}
+.score-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-ink))}
+.score-row.win .score-track i{background:linear-gradient(90deg,var(--accent),var(--accent-ink));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+.score-row .val{font-family:var(--mono);font-size:12px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.score-row.win .val{color:var(--accent-ink)}
+.score-row.win .name{color:var(--accent-ink)}
+
+.reco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:11px;margin:16px 0 6px}
+.reco-main{border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));background:linear-gradient(160deg, color-mix(in srgb,var(--accent) 9%,var(--surface)), var(--surface) 62%);border-radius:16px;padding:20px 21px}
+.reco-main .kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}
+.reco-main h4{margin:7px 0 4px;font-size:20px;letter-spacing:-.02em}
+.reco-main .why{margin:9px 0 0;font-size:12px;color:var(--fg-2);line-height:1.7}
+.reco-side{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:17px 18px}
+.reco-side h5{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.reco-side ul{margin:0;padding-left:16px;font-size:11.5px;line-height:1.75;color:var(--fg-2)}
+.reco-side li::marker{color:var(--accent)}
+.reco-side .fail{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:11px;line-height:1.6;color:var(--muted)}
+.reco-side .fail b{color:var(--danger);font-weight:700}
+
+.timeline{display:flex;flex-direction:column;gap:9px;margin:14px 0}
+.ms{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 16px}
+.ms .when{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--accent-ink);font-weight:600;padding-top:2px}
+.ms b{display:block;font-size:12.5px;margin-bottom:3px}
+.ms p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.6}
+
+.check{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:7px 18px}
+.check li{display:flex;gap:8px;font-size:12px;line-height:1.55;color:var(--fg-2);align-items:flex-start}
+.check svg{width:14px;height:14px;color:var(--accent);flex:none;margin-top:2px}
+
+.footer{padding:36px 0 0;color:var(--muted);font-size:11px;line-height:1.8}
+.footer b{color:var(--fg-2);font-weight:600}
+.footer .files{font-family:var(--mono);font-size:10.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;overflow-x:auto;white-space:pre}
+
+@media (max-width:820px){
+  .reco{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .sec-sub{margin-left:0}
+  .ms{grid-template-columns:1fr;gap:5px}
+  h1{letter-spacing:-.03em}
+  .topbar .tb-sub{display:none}
+}
+@media (max-width:480px){
+  .hero{padding-top:40px}
+  .badge{font-size:10px}
+  .score-row{grid-template-columns:100px minmax(0,1fr) 46px;gap:9px}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <svg class="mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect x="3.5" y="7" width="15" height="18" rx="4" fill="currentColor" opacity=".16"/>
+      <rect x="7" y="4" width="15" height="18" rx="4" fill="currentColor" opacity=".36"/>
+      <rect x="10.5" y="1" width="15" height="18" rx="4" fill="currentColor"/>
+      <rect x="14.5" y="6" width="7.5" height="2.2" rx="1.1" fill="var(--bg)"/>
+      <rect x="14.5" y="10" width="4.5" height="2.2" rx="1.1" fill="var(--bg)" opacity=".7"/>
+    </svg>
+    <span class="tb-name">随手存</span>
+    <span class="tb-sub">需求 × 选型</span>
+    <span class="tb-spacer"></span>
+    <a class="tb-link" href="../prototype/index.html">
+      打开界面原型
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 2H14v4.8"/><path d="M14 2L7.4 8.6"/><path d="M11.6 9.4v3.4c0 .7-.6 1.2-1.2 1.2H3.2c-.7 0-1.2-.6-1.2-1.2V5.6c0-.7.6-1.2 1.2-1.2h3.4"/></svg>
+    </a>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">产品方案 · 2026-11-26 · Windows 桌面</div>
+    <h1>把剪切板<br>变成一座本地仓库</h1>
+    <p class="lede">图片、链接、文本、文件在复制的瞬间自动入库，按类型、来源、标签和时间归档。全文检索、即时预览、一键复用，全部数据留在本机。</p>
+    <div class="badges">
+      <span class="badge accent"><span class="dot"></span>SHA-256 内容去重 · 重复不落库</span>
+      <span class="badge">纯本地 · 不联网</span>
+      <span class="badge">托盘常驻 · 全局快捷键</span>
+      <span class="badge">单文件打包</span>
+    </div>
+    <div class="hero-meta">
+      <div><span>推荐技术栈</span><strong>.NET 10 LTS + WPF</strong></div>
+      <div><span>存储</span><strong>SQLite WAL + FTS5</strong></div>
+      <div><span>空闲常驻内存</span><strong>≤ 80 MB</strong></div>
+      <div><span>安装包目标</span><strong>≤ 30 MB</strong></div>
+      <div><span>去重策略</span><strong>内容哈希，命中即跳过</strong></div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="目录">
+    <a href="#req"><b>01</b>需求定义</a>
+    <a href="#select"><b>02</b>技术选型</a>
+    <a href="#arch"><b>03</b>架构与流程</a>
+    <a href="#plan"><b>04</b>实施路线</a>
+  </nav>
+
+  <main>
+    <!-- ============ 01 ============ -->
+    <section id="req">
+      <div class="sec-head"><span class="sec-index">01</span><h2>需求定义</h2></div>
+      <p class="sec-sub">先把「随手存」要解决的问题、边界和验收标准说清楚，后面的技术选择才有依据。</p>
+
+      <h3>核心问题</h3>
+      <p class="lead">系统剪贴板只保留最后一次复制，下一次复制就覆盖；截图散落在临时目录，链接和文本片段复制完就找不回来。目标是做一个常驻后台的本地仓库：<strong>零打断捕获、自动归类、秒级找回、一键复用</strong>，并且不把任何内容上传到云端。</p>
+
+      <h3>典型场景</h3>
+      <div class="cards">
+        <div class="card">
+          <span class="num">SCENE 01</span>
+          <h4>截图即存</h4>
+          <p>截完图不用另存为。图片自动进入图片库，附带来源应用、尺寸、大小和 OCR 文字，随时大图预览。</p>
+        </div>
+        <div class="card">
+          <span class="num">SCENE 02</span>
+          <h4>跨应用复用</h4>
+          <p>从浏览器复制的链接、从 IDE 复制的代码，切到另一个应用后按快捷键搜索，回车即贴回剪贴板。</p>
+        </div>
+        <div class="card">
+          <span class="num">SCENE 03</span>
+          <h4>回溯归档</h4>
+          <p>按时间、来源、标签或关键词，找回上周的某张图、某段文案、某个报错。收藏的内容永久保留。</p>
+        </div>
+      </div>
+
+      <h3>功能需求与优先级</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模块</th><th>功能</th><th>优先级</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="6">采集</td><td>默认手动捕获</td><td><span class="pill p0">P0</span></td><td>主窗口 Ctrl+V / 「获取剪贴板」/ Ctrl+Alt+C / 托盘；拖入文件；单个视频自动抽帧封面；不后台监听，避免误存敏感/临时内容；单张图片文件自动按图片入库；实时监听可在设置页开启</td></tr>
+            <tr><td>内容哈希去重</td><td><span class="pill p0">P0</span></td><td>SHA-256 唯一索引；重复内容不新增记录、不复制文件</td></tr>
+            <tr><td>来源应用识别</td><td><span class="pill p0">P0</span></td><td>复制瞬间记录前台窗口与进程名</td></tr>
+            <tr><td>忽略自身写入</td><td><span class="pill p0">P0</span></td><td>自定义剪贴板格式标记，避免「复制回去又存一遍」的回环</td></tr>
+            <tr><td>敏感内容过滤</td><td><span class="pill p1">P1</span></td><td>密码管理器进程默认排除，支持自定义正则</td></tr>
+            <tr><td>超大内容策略</td><td><span class="pill p1">P1</span></td><td>文本 &gt; 1 MB 转存文件；图片 &gt; 20 MB 延迟生成缩略图</td></tr>
+            <tr><td rowspan="6">存储</td><td>本地数据库 + 内容寻址 Blob</td><td><span class="pill p0">P0</span></td><td>SQLite WAL；图片按哈希分片存目录，同一份内容只占一份磁盘</td></tr>
+            <tr><td>类型自动分类</td><td><span class="pill p0">P0</span></td><td>图片 / 链接 / 文本 / 文件</td></tr>
+            <tr><td>标签与收藏</td><td><span class="pill p0">P0</span></td><td>多对多标签；收藏项单独筛选与置顶</td></tr>
+            <tr><td>时间归档</td><td><span class="pill p1">P1</span></td><td>今天 / 昨天 / 本周 / 更早</td></tr>
+            <tr><td>数据保留</td><td><span class="pill p0">P0</span></td><td>永久保存，不自动清理；删除由用户手动触发，支持导出备份</td></tr>
+            <tr><td>导入导出</td><td><span class="pill p1">P1</span></td><td>整库 zip（manifest + blobs + 标签/项目/分类）；导入按内容哈希去重</td></tr>
+            <tr><td rowspan="3">检索</td><td>全文检索</td><td><span class="pill p0">P0</span></td><td>FTS5 trigram，中文无需分词也能子串匹配</td></tr>
+            <tr><td>组合筛选</td><td><span class="pill p0">P0</span></td><td>类型 × 来源 × 标签 × 时间</td></tr>
+            <tr><td>拼音与模糊匹配</td><td><span class="pill p2">P2</span></td><td>可后置，先保证原文搜索准确</td></tr>
+            <tr><td rowspan="5">预览</td><td>图片大图与缩略图</td><td><span class="pill p0">P0</span></td><td>按可视区懒解码，缩略图 WebP 缓存</td></tr>
+            <tr><td>文本全文</td><td><span class="pill p0">P0</span></td><td>等宽显示、可选中、可复制</td></tr>
+            <tr><td>链接卡片</td><td><span class="pill p1">P1</span></td><td>标题、域名、图标、OG 图</td></tr>
+            <tr><td>文件缩略图与元数据</td><td><span class="pill p1">P1</span></td><td>复用系统 Shell 缩略图，不额外打包解码器</td></tr>
+            <tr><td>本地 OCR</td><td><span class="pill p2">P2</span></td><td>已接入 Sdcb.SimdPaddleOCR Tiny；识别文本写入 text_content，FTS 可检索</td></tr>
+            <tr><td rowspan="5">交互</td><td>托盘常驻 + 全局快捷键</td><td><span class="pill p0">P0</span></td><td>主窗口 Ctrl+V / 「获取剪贴板」；Ctrl+Alt+C 全局保存；Ctrl+Alt+Space 快速面板；图片点击/双击全屏预览（Alt+Space 与系统菜单冲突）</td></tr>
+            <tr><td>快速面板</td><td><span class="pill p0">P0</span></td><td>搜索 → 回车复制，全程不离开键盘</td></tr>
+            <tr><td>一键复制与拖拽导出</td><td><span class="pill p0">P0</span></td><td>复制回剪贴板，或拖到其他应用</td></tr>
+            <tr><td>网格 / 列表视图</td><td><span class="pill p1">P1</span></td><td>已实现：网格卡片 / 紧凑列表，顶部切换；图片偏网格，文本偏列表</td></tr>
+            <tr><td>主题 / 自启 / 单实例</td><td><span class="pill p1">P1</span></td><td>开机启动默认开启（--minimized 静默到托盘），托盘可开关；设置页展示基础信息、实时监听开关（默认关闭）、可打开数据目录；二次启动唤醒已有窗口</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">P0 = 首个可用版本必须有；P1 = 体验完整所必需；P2 = 可迭代。</p>
+
+      <h3>非功能指标</h3>
+      <div class="stats">
+        <div class="stat"><em>Startup</em><b>≤ 800 ms</b><span>冷启动到可交互（p95）</span></div>
+        <div class="stat"><em>Memory</em><b>≤ 80 MB</b><span>空闲常驻；万条列表 ≤ 150 MB</span></div>
+        <div class="stat"><em>Capture</em><b>≤ 200 ms</b><span>从复制到入库</span></div>
+        <div class="stat"><em>Search</em><b>≤ 100 ms</b><span>10 万条目 p95</span></div>
+        <div class="stat"><em>Scroll</em><b>60 fps</b><span>虚拟化列表，缩略图懒解码</span></div>
+        <div class="stat"><em>Package</em><b>≤ 30 MB</b><span>自包含单文件，开启压缩</span></div>
+        <div class="stat"><em>CPU</em><b>≈ 0%</b><span>空闲不轮询，纯事件驱动</span></div>
+        <div class="stat"><em>Durability</em><b>零丢失</b><span>WAL + 原子写 + 启动自检</span></div>
+      </div>
+
+      <h3>去重规则（核心约束）</h3>
+      <div class="callout">
+        <h4>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l6 10H2z"/><path d="M8 6v3M8 11.2v.1"/></svg>
+          同一份内容只存一次：哈希命中即丢弃，不做「重复副本」
+        </h4>
+        <ol>
+          <li><strong>规范化</strong>：文本统一 UTF-8、换行归一；图片按原始字节计算 SHA-256；文件列表按「路径 + 大小 + 修改时间」组合哈希。</li>
+          <li><strong>查重</strong>：<code>content_hash</code> 建唯一索引；命中即跳过写入，不产生新行、不复制 Blob 文件。</li>
+          <li><strong>命中处理</strong>：只更新 <code>last_seen_at</code> 和 <code>hit_count</code>，让「最近使用」排序仍然准确。</li>
+          <li><strong>例外</strong>：只有用户手动「另存为副本」时才允许同哈希多行。</li>
+          <li><strong>效果</strong>：同一张图复制 20 次只占一份磁盘；库体积随去重后的条目数增长，而不是随复制次数增长。</li>
+        </ol>
+      </div>
+
+      <h3>数据模型</h3>
+      <pre>-- 主表：一条记录 = 一份去重后的内容
+clip_item(
+  id            INTEGER PRIMARY KEY,
+  type          TEXT NOT NULL,        -- image | link | text | file
+  content_hash  TEXT NOT NULL,        -- SHA-256，去重依据
+  blob_id       TEXT,                 -- 内容寻址，可空
+  text_content  TEXT,                 -- 文本 / 链接 / OCR 结果
+  source_app    TEXT,                 -- 来源进程名
+  source_title  TEXT,
+  created_at    INTEGER,
+  last_seen_at  INTEGER,              -- 重复命中时只更新这里
+  hit_count     INTEGER DEFAULT 0,
+  favorite      INTEGER DEFAULT 0,
+  meta_json     TEXT                  -- 尺寸、MIME、文件列表等
+);
+
+CREATE UNIQUE INDEX ux_clip_hash ON clip_item(content_hash);
+
+blob(id TEXT PRIMARY KEY, mime TEXT, path TEXT, bytes INTEGER,
+     width INTEGER, height INTEGER, thumb_path TEXT);
+
+tag(id INTEGER PRIMARY KEY, name TEXT UNIQUE, color TEXT);
+clip_tag(clip_id INTEGER, tag_id INTEGER, PRIMARY KEY(clip_id, tag_id));
+
+-- 中文子串检索，无需外部分词器
+clip_fts USING fts5(text_content, content='clip_item',
+                    content_rowid='id', tokenize='trigram');</pre>
+
+      <h3>边界与非目标</h3>
+      <ul class="plain">
+        <li>V1 不做云同步、多设备、移动端与团队协作，数据只在本机。</li>
+        <li>不做系统级全局搜索的替代品，只解决「复制过的内容」。</li>
+        <li>不主动抓取网页内容，链接只保存标题、域名与用户可见的元数据。</li>
+        <li>不采集密码管理器等敏感来源，默认排除并可自定义规则。</li>
+      </ul>
+    </section>
+
+    <!-- ============ 02 ============ -->
+    <section id="select">
+      <div class="sec-head"><span class="sec-index">02</span><h2>技术选型</h2></div>
+      <p class="sec-sub">约束条件是 Windows 单平台、纯本地、低占用、重图片预览。选型围绕这四点，而不是「哪个框架更流行」。</p>
+
+      <h3>候选方案横向对比</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>方案</th><th>运行形态</th><th>安装体积</th><th>空闲内存</th><th>冷启动</th><th>UI 表现力</th><th>开发效率*</th><th>主要风险</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>.NET 10 + WPF</td><td>单进程原生</td><td class="mono">60–100 MB</td><td class="mono">50–90 MB</td><td class="mono">0.3–0.8 s</td><td>中，可借 WPF-UI 提升</td><td>高（.NET 团队）</td><td>视觉定制成本</td></tr>
+            <tr><td>WinUI 3</td><td>原生 + WinAppSDK</td><td class="mono">60–100 MB + 运行时</td><td class="mono">90–150 MB</td><td class="mono">0.6–1.2 s</td><td>高</td><td>中</td><td>打包与 DX 摩擦</td></tr>
+            <tr><td>Avalonia 11</td><td>单进程 Skia</td><td class="mono">60–90 MB</td><td class="mono">70–110 MB</td><td class="mono">0.5–1.0 s</td><td>中高</td><td>中高</td><td>生态相对小</td></tr>
+            <tr><td>Tauri 2</td><td>Rust + WebView2</td><td class="mono">3–10 MB</td><td class="mono">60–140 MB（多进程）</td><td class="mono">0.4–0.9 s</td><td>高</td><td>中（Web）/ 低（.NET 团队）</td><td>WebView2 依赖、多进程内存</td></tr>
+            <tr><td>Electron</td><td>Chromium</td><td class="mono">80–150 MB</td><td class="mono">150–300 MB</td><td class="mono">1–3 s</td><td>高</td><td>高</td><td>与「低占用」直接冲突</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">* 开发效率按团队以 .NET 为主评估；若团队前端更强，Tauri 的效率会反超。体积与内存为量级参考，最终以 PoC 实测为准。</p>
+
+      <h3>加权评分</h3>
+      <p>权重按本项目的真实优先级设置：资源占用 30%、性能 20%、UI 表现 15%、开发效率 15%、打包 10%、生态与风险 10%。</p>
+      <div class="score-rows">
+        <div class="score-row win">
+          <div class="name">.NET 10 + WPF<small>WINNER · 4.30</small></div>
+          <div class="score-track"><i style="width:86%"></i></div>
+          <div class="val">4.30</div>
+        </div>
+        <div class="score-row">
+          <div class="name">Avalonia 11<small>4.00</small></div>
+          <div class="score-track"><i style="width:80%"></i></div>
+          <div class="val">4.00</div>
+        </div>
+        <div class="score-row">
+          <div class="name">Tauri 2<small>3.80</small></div>
+          <div class="score-track"><i style="width:76%"></i></div>
+          <div class="val">3.80</div>
+        </div>
+        <div class="score-row">
+          <div class="name">WinUI 3<small>3.50</small></div>
+          <div class="score-track"><i style="width:70%"></i></div>
+          <div class="val">3.50</div>
+        </div>
+        <div class="score-row">
+          <div class="name">Electron<small>3.10</small></div>
+          <div class="score-track"><i style="width:62%"></i></div>
+          <div class="val">3.10</div>
+        </div>
+      </div>
+
+      <h3>结论</h3>
+      <div class="reco">
+        <div class="reco-main">
+          <span class="kicker">Primary choice</span>
+          <h4>.NET 10 LTS + WPF</h4>
+          <p class="why">Windows 单平台 + 原生剪贴板/托盘/热键，走 .NET 是最短路径。单进程内存模型让缩略图缓存可控，没有 WebView2 的多进程开销；WPF 的列表虚拟化足以支撑十万级条目；自包含单文件发布直接满足「整体打包」。</p>
+          <p class="why" style="margin-top:9px"><strong>落地建议</strong>：WPF-UI 3 或 HandyControl 提供 Fluent 观感；图片解码用 WIC，文件缩略图用系统 Shell，不额外引入重型依赖。</p>
+        </div>
+        <div class="reco-side">
+          <h5>为什么不选另一个</h5>
+          <ul>
+            <li><strong>Tauri 2</strong>：包最小、UI 最快，但 WebView2 运行时依赖 + 多进程内存与「低占用」有张力，列为备选。</li>
+            <li><strong>Electron</strong>：体积与内存直接背离核心指标。</li>
+            <li><strong>WinUI 3</strong>：内存偏高，打包与开发体验仍有摩擦。</li>
+            <li><strong>Avalonia</strong>：能力均衡，留作未来跨平台备选。</li>
+          </ul>
+          <div class="fail"><b>注意</b>：.NET 8 于 2026 年 11 月结束支持。新项目直接用 .NET 10 LTS（支持到 2028 年 11 月）；若团队工具链仍停在 .NET 8，应尽快排期迁移。</div>
+        </div>
+      </div>
+
+      <h3>关键子技术</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>环节</th><th>选型</th><th>理由</th></tr></thead>
+          <tbody>
+            <tr><td>剪贴板监听</td><td class="mono">AddClipboardFormatListener + WM_CLIPBOARDUPDATE</td><td>系统级事件，零轮询，空闲 CPU 接近 0</td></tr>
+            <tr><td>去重</td><td class="mono">SHA-256 + UNIQUE(content_hash)</td><td>幂等、跨重启有效，重复内容零写入</td></tr>
+            <tr><td>数据库</td><td class="mono">SQLite（WAL）+ Microsoft.Data.Sqlite</td><td>单文件、并发读、迁移简单、无服务端</td></tr>
+            <tr><td>全文检索</td><td class="mono">FTS5 trigram（可选 jieba 预分词）</td><td>中文无需词典即可子串匹配，10 万条 p95 可控</td></tr>
+            <tr><td>Blob 存储</td><td class="mono">内容寻址文件（sha256 分片目录）</td><td>天然去重，备份/迁移只需复制目录</td></tr>
+            <tr><td>缩略图</td><td class="mono">WIC 解码 + WebP 缓存</td><td>系统解码快、体积小，不引第三方图像库</td></tr>
+            <tr><td>文件预览</td><td class="mono">IShellItemImageFactory</td><td>直接复用资源管理器缩略图，零额外解码器</td></tr>
+            <tr><td>列表虚拟化</td><td class="mono">VirtualizingStackPanel + 容器回收</td><td>十万级条目滚动稳定，内存不随条目线性涨</td></tr>
+            <tr><td>托盘与热键</td><td class="mono">Hardcodet.NotifyIcon.Wpf + RegisterHotKey</td><td>成熟稳定，支持全局快捷键</td></tr>
+            <tr><td>单实例</td><td class="mono">Mutex + 命名管道唤醒</td><td>二次启动聚焦已有窗口，不重复占内存</td></tr>
+            <tr><td>打包</td><td class="mono">dotnet publish 单文件 + Inno Setup / MSIX</td><td>绿色版与安装版双形态，满足「整体打包」</td></tr>
+            <tr><td>加密（可选）</td><td class="mono">SQLCipher + DPAPI 密钥</td><td>敏感片段加密，密钥绑定当前用户</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>PoC 必须实测的指标</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>目标</th><th>测法</th></tr></thead>
+          <tbody>
+            <tr><td>冷启动</td><td class="mono">p95 ≤ 800 ms</td><td>连续启动 30 次，记录到首帧可交互</td></tr>
+            <tr><td>空闲内存</td><td class="mono">≤ 80 MB</td><td>常驻 10 分钟后读工作集</td></tr>
+            <tr><td>大列表滚动</td><td class="mono">≥ 55 fps</td><td>1 万 / 10 万条，含缩略图</td></tr>
+            <tr><td>搜索</td><td class="mono">p95 ≤ 100 ms</td><td>10 万条，中英文混合关键词</td></tr>
+            <tr><td>采集链路</td><td class="mono">≤ 200 ms</td><td>复制到 UI 出现新条目</td></tr>
+            <tr><td>去重</td><td class="mono">0 新增</td><td>同一内容连续复制 100 次，库行数不变</td></tr>
+            <tr><td>打包体积</td><td class="mono">≤ 30 MB</td><td>自包含单文件 + 压缩 + 裁剪</td></tr>
+            <tr><td>稳定性</td><td class="mono">0 丢失 / 0 回环</td><td>100 次混合复制，含自身写回场景</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ 03 ============ -->
+    <section id="arch">
+      <div class="sec-head"><span class="sec-index">03</span><h2>架构与流程</h2></div>
+      <p class="sec-sub">采集、去重、落盘、索引、展示五段式。每一段都可以单独压测，避免性能问题混在一起。</p>
+
+      <h3>采集链路</h3>
+      <div class="pipeline">
+        <div class="step"><span class="n">STEP 01</span><b>捕获</b><span>WM_CLIPBOARDUPDATE，150 ms 去抖，合并连续写入</span></div>
+        <div class="step"><span class="n">STEP 02</span><b>规范化</b><span>文本 / 图片 / 文件列表统一为 ClipItem 模型</span></div>
+        <div class="step"><span class="n">STEP 03</span><b>哈希去重</b><span>SHA-256 命中唯一索引即返回，零写入</span></div>
+        <div class="step"><span class="n">STEP 04</span><b>落盘</b><span>SQLite WAL 事务 + 内容寻址 Blob 原子写</span></div>
+        <div class="step"><span class="n">STEP 05</span><b>索引与通知</b><span>FTS5 增量索引，UI 只做局部刷新</span></div>
+      </div>
+
+      <h3>模块划分</h3>
+      <div class="modules">
+        <div class="mod"><b>ClipNest.App</b><span>WPF 宿主、托盘、全局热键、主窗口与快速面板</span></div>
+        <div class="mod"><b>ClipNest.Capture</b><span>剪贴板监听、格式读取、规范化、哈希</span></div>
+        <div class="mod"><b>ClipNest.Storage</b><span>仓储、Blob 存储、迁移</span></div>
+        <div class="mod"><b>ClipNest.Archive</b><span>整库 zip 导出/导入：manifest + blobs/thumbs，标签/项目/分类随包</span></div>
+        <div class="mod"><b>ClipNest.Search</b><span>FTS 查询、组合筛选、排序与分页</span></div>
+        <div class="mod"><b>ClipNest.Preview</b><span>缩略图队列、Shell 缩略图、元数据</span></div>
+        <div class="mod"><b>ClipNest.Ocr</b><span>SimdPaddleOCR Tiny、懒加载、串行推理</span></div>
+        <div class="mod"><b>ClipNest.Core</b><span>领域模型、事件总线、配置、日志</span></div>
+      </div>
+
+      <h3>本地目录结构</h3>
+      <pre>%LOCALAPPDATA%\ClipNest\
+├─ db\clip.db                 # SQLite，WAL 模式
+├─ blobs\ab\cd\&lt;sha256&gt;.webp  # 原始内容，按哈希前四位分片
+├─ thumbs\ab\cd\&lt;sha256&gt;.webp # 缩略图，同样内容寻址
+├─ logs\                      # 滚动日志，默认 7 天
+└─ config.json                # 排除规则、开机启动、快捷键</pre>
+
+      <h3>性能策略</h3>
+      <ul class="plain">
+        <li><strong>事件驱动</strong>：剪贴板监听不轮询，空闲时 CPU 接近 0。</li>
+        <li><strong>先查哈希再写盘</strong>：重复内容在索引层就被拦下，不产生任何磁盘写入。</li>
+        <li><strong>缩略图懒解码</strong>：只解码可视区，后台队列限并发，LRU 位图缓存上限 128 MB。</li>
+        <li><strong>列表虚拟化</strong>：容器回收，万条与十万条的内存曲线保持平稳。</li>
+        <li><strong>批量事务</strong>：SQLite WAL + 批量提交，单条写入控制在 5 ms 内。</li>
+        <li><strong>分级存储</strong>：大文本转文件、大图延迟缩略，避免一次复制顶高内存峰值。</li>
+        <li><strong>增量刷新</strong>：新条目只插入对应分组，不整页重建。</li>
+      </ul>
+
+      <h3>隐私与数据生命周期</h3>
+      <ul class="plain">
+        <li>纯本地，不上传、不联网；断网时全部功能可用。</li>
+        <li>默认排除密码管理器等敏感进程，支持自定义正则与「不记录」临时开关。</li>
+        <li>永久保存，不自动清理；删除由用户手动触发，提供导出与备份。</li>
+        <li>可选 SQLCipher 加密，密钥由 DPAPI 绑定当前 Windows 用户。</li>
+        <li>提供一键导出与彻底清空，卸载时可选择是否保留数据目录。</li>
+      </ul>
+    </section>
+
+    <!-- ============ 04 ============ -->
+    <section id="plan">
+      <div class="sec-head"><span class="sec-index">04</span><h2>实施路线</h2></div>
+      <p class="sec-sub">先打通「采集 → 去重 → 入库 → 搜索」，再补预览与整理。每个里程碑都能独立演示。</p>
+
+      <div class="timeline">
+        <div class="ms">
+          <div class="when">M1 · 1–2 周</div>
+          <div><b>可用骨架</b><p>默认手动捕获 + 可选实时监听、拖入文件、视频抽帧封面、单张图片文件自动归类、点击全屏预览、五类内容规范化、SHA-256 去重、SQLite + Blob、托盘常驻、默认开机启动、主列表、设置页、标签与来源/时间筛选、OCR、数据打包。验收标准：手动捕获 100 次混合内容，0 丢失，重复 0 新增。</p></div>
+        </div>
+        <div class="ms">
+          <div class="when">M2 · 2–3 周</div>
+          <div><b>检索与效率</b><p>FTS5 全文检索、类型/来源/标签/时间筛选、收藏与标签、快速面板与全局快捷键、网格/列表视图。</p></div>
+        </div>
+        <div class="ms">
+          <div class="when">M3 · 1–2 周</div>
+          <div><b>预览与交付</b><p>图片大图与缩略图队列、链接卡片、文件 Shell 缩略图、OCR（已接入 Tiny）、单文件打包（框架依赖 11.8MB 已验证）、性能调优与 PoC 指标复测。</p></div>
+        </div>
+        <div class="ms">
+          <div class="when">M4 · 持续</div>
+          <div><b>增强</b><p>SQLCipher 加密、自动化规则（正则打标签 / 自动归档）、项目维度归档。</p></div>
+        </div>
+      </div>
+
+      <h3>主要风险与对策</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>风险</th><th>影响</th><th>对策</th></tr></thead>
+          <tbody>
+            <tr><td>剪贴板被其他程序占用</td><td>读取失败、漏采</td><td>150 ms 重试 + 失败计数 + 日志；连续失败降级提示</td></tr>
+            <tr><td>大图解码内存峰值</td><td>瞬时占用升高</td><td>优先缩略图、分块解码、并发上限、LRU 上限</td></tr>
+            <tr><td>中文检索效果</td><td>搜不到或不准</td><td>FTS5 trigram 兜底；需要时再引入 jieba 预分词</td></tr>
+            <tr><td>自包含包体积</td><td>超过 30 MB</td><td>裁剪未用程序集、开启单文件压缩、评估框架依赖模式</td></tr>
+            <tr><td>敏感内容误采集</td><td>隐私风险</td><td>进程排除清单 + 正则规则 + 手动暂停采集</td></tr>
+            <tr><td>数据库损坏</td><td>历史丢失</td><td>WAL + 每日轻量备份；启动自检与损坏隔离</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>验收清单</h3>
+      <ul class="check">
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.1 3L13 4.7"/></svg>复制 100 条混合内容，0 丢失，重复 0 新增</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.1 3L13 4.7"/></svg>冷启动、空闲内存、搜索延迟达到指标</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.1 3L13 4.7"/></svg>断网状态下全部功能可用</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.1 3L13 4.7"/></svg>复制回剪贴板不会触发二次入库</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.1 3L13 4.7"/></svg>十万条数据下滚动与搜索仍然流畅</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.1 3L13 4.7"/></svg>单文件包可直接运行，卸载无残留（可选保留数据）</li>
+      </ul>
+
+      <div class="footer">
+        <b>配套文件</b>
+        <div class="files">report/index.html      需求与选型（本页）
+prototype/index.html   可交互界面原型（主界面 / 快速面板 / 深浅主题）
+src/                   M1 .NET 代码骨架（Core / Storage / Capture / App）
+tests/                 单元测试 49 项 + 冒烟测试 9 项
+dist/ClipNest          构建产物（ClipNest.exe + 依赖）
+dist/publish/framework/ClipNest.exe  单文件发布版（11.8MB，需 .NET 10 Desktop Runtime）
+main-preview.png       主窗口实机截图
+settings-preview.png   设置页实机截图
+quick-panel-preview.png 快速面板实机截图
+ocr-preview.png        OCR 识别实机截图
+project-preview.png    项目归档实机截图
+manual-capture-preview.png 手动捕获实机截图
+single-file-preview.png 单文件发布版实机截图
+tools/ocr-eval/        SimdPaddleOCR 评估与 PoC</div>
+        <p style="margin-top:12px">界面原型覆盖：分类侧栏、网格/列表视图、搜索与筛选、选中预览、OCR 文字、去重命中信息、快速面板（Ctrl+Alt+Space）、深浅主题。</p>
+      </div>
+    </section>
+  </main>
+</div>

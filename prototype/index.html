@@ -1,0 +1,1213 @@
+<title>随手存 界面原型</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#e8ebea; --app:#f6f7f6; --surface:#ffffff; --surface-2:#eff2f0; --surface-3:#e3e8e5;
+  --fg:#121716; --fg-2:#3b4643; --muted:#6c7a76;
+  --line:#dfe4e1; --line-strong:#cbd3cf;
+  --accent:#0f766e; --accent-fg:#ffffff; --accent-soft:#d6efea; --accent-ink:#0a4f49;
+  --warn:#9a6212; --danger:#b42318;
+  --shadow:0 1px 2px rgba(18,30,28,.05), 0 14px 36px rgba(18,30,28,.12);
+  --sans:"Manrope","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --r:13px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07090a; --app:#0e1312; --surface:#151b19; --surface-2:#1b2220; --surface-3:#242d2a;
+    --fg:#e8edeb; --fg-2:#c2ccc8; --muted:#8b9995;
+    --line:#24302c; --line-strong:#33413c;
+    --accent:#3ec9b4; --accent-fg:#052a25; --accent-soft:#12332d; --accent-ink:#8fe6d8;
+    --warn:#e0a458; --danger:#e5766b;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 18px 44px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07090a; --app:#0e1312; --surface:#151b19; --surface-2:#1b2220; --surface-3:#242d2a;
+  --fg:#e8edeb; --fg-2:#c2ccc8; --muted:#8b9995;
+  --line:#24302c; --line-strong:#33413c;
+  --accent:#3ec9b4; --accent-fg:#052a25; --accent-soft:#12332d; --accent-ink:#8fe6d8;
+  --warn:#e0a458; --danger:#e5766b;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 18px 44px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(900px 520px at 78% -8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    radial-gradient(700px 420px at 4% 108%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+    var(--bg);
+  color:var(--fg);
+  font-family:var(--sans);
+  font-size:13px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100dvh;
+  padding-block:18px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+button{font:inherit;color:inherit}
+input{font:inherit}
+svg{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px;border:3px solid var(--app)}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{
+  position:relative;
+  width:min(1400px,100%);
+  height:min(884px, calc(100dvh - 36px));
+  background:var(--app);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  display:grid;
+  grid-template-columns:236px minmax(0,1fr) 342px;
+  grid-template-rows:54px minmax(0,1fr) 30px;
+  overflow:hidden;
+}
+
+/* ---------- titlebar ---------- */
+.titlebar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 12px 0 16px;border-bottom:1px solid var(--line);background:var(--app);min-width:0}
+.brand{display:flex;align-items:center;gap:9px;width:208px;flex:none;min-width:0}
+.logo{width:27px;height:27px;color:var(--accent);flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.brand-name{font-weight:800;font-size:13.5px;letter-spacing:.06em}
+.brand-sub{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.search{flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:9px;height:34px;padding:0 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0;transition:border-color .16s, box-shadow .16s}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search-ico{color:var(--muted);flex:none}
+.search-ico svg{width:15px;height:15px}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font-size:12.5px}
+.search input::placeholder{color:var(--muted)}
+.kbd{font-family:var(--mono);font-size:9.5px;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;white-space:nowrap;background:var(--surface-2)}
+.tb-actions{display:flex;align-items:center;gap:4px;flex:none}
+.icon-btn-sm{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;transition:.14s}
+.icon-btn-sm:hover{background:var(--surface-2);color:var(--fg)}
+.icon-btn-sm svg{width:15px;height:15px}
+.win-controls{display:flex;gap:2px;margin-left:6px}
+.win-btn{width:28px;height:28px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:6px;cursor:pointer}
+.win-btn:hover{background:var(--surface-2);color:var(--fg)}
+.win-btn.close:hover{background:var(--danger);color:#fff}
+.win-btn svg{width:12px;height:12px}
+
+/* ---------- sidebar ---------- */
+.sidebar{grid-row:2;grid-column:1;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.nav-scroll{flex:1;overflow-y:auto;padding:12px 10px 16px}
+.nav-group{margin-bottom:16px}
+.nav-label{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 10px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border-radius:8px;border:0;background:transparent;color:var(--fg-2);cursor:pointer;text-align:left;transition:background .12s, color .12s}
+.nav-item:hover{background:var(--surface-2);color:var(--fg)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.nav-ico{width:16px;height:16px;color:var(--muted);flex:none;display:grid;place-items:center}
+.nav-ico svg{width:15px;height:15px}
+.nav-item.active .nav-ico{color:var(--accent-ink)}
+.nav-dot{width:8px;height:8px;border-radius:3px;background:var(--c,#888);flex:none;margin:0 4px}
+.nav-text{flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item .count{font-family:var(--mono);font-size:9.5px;color:var(--muted);flex:none}
+.nav-item.active .count{color:var(--accent-ink);opacity:.78}
+.storage{margin:0 10px 12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.storage-head{display:flex;align-items:baseline;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:7px}
+.storage-head b{font-family:var(--mono);font-weight:600;color:var(--fg-2);font-size:11px}
+.bar{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.bar i{display:block;height:100%;width:62%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-ink))}
+.storage-foot{display:flex;justify-content:space-between;margin-top:6px;font-size:9.5px;color:var(--muted)}
+
+/* ---------- main ---------- */
+.main{grid-row:2;grid-column:2;min-width:0;overflow-y:auto;overflow-x:hidden;background:var(--app)}
+.main-inner{padding:18px 20px 40px}
+.main-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:13px}
+.head-title{min-width:0}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sub{margin:4px 0 0;color:var(--muted);font-size:11.5px}
+.head-tools{display:flex;align-items:center;gap:8px;flex:none}
+.seg{display:flex;padding:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px}
+.seg button{width:28px;height:26px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:7px;cursor:pointer}
+.seg button svg{width:15px;height:15px}
+.seg button.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg-2);font-size:11.5px;cursor:pointer;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:var(--line-strong);color:var(--fg);background:var(--surface-2)}
+.btn svg{width:14px;height:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.btn.primary:hover{background:var(--accent);color:var(--accent-fg);filter:brightness(1.06)}
+.btn.icon{width:32px;padding:0;justify-content:center}
+.sort-btn svg{width:13px;height:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg-2);border-radius:99px;padding:5px 11px;font-size:11px;cursor:pointer;white-space:nowrap;transition:.14s}
+.chip:hover{border-color:var(--line-strong);color:var(--fg)}
+.chip.active{background:var(--fg);border-color:var(--fg);color:var(--app);font-weight:600}
+.day-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.day-head:first-child{margin-top:0}
+.day-line{flex:1;height:1px;background:var(--line)}
+.day-count{font-family:var(--mono);font-weight:400;letter-spacing:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:12px}
+.clip{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-width:0;transition:transform .16s, box-shadow .16s, border-color .16s}
+.clip:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line-strong)}
+.clip.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.clip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.clip-media{position:relative;aspect-ratio:16/10;background:var(--surface-2);overflow:hidden}
+.clip-media > svg{width:100%;height:100%;object-fit:cover}
+.type-chip{position:absolute;left:7px;top:7px;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:6px;background:rgba(9,13,14,.62);color:#fff;font-size:9px;letter-spacing:.03em;backdrop-filter:blur(6px);z-index:2}
+.type-chip svg{width:10px;height:10px}
+.clip-actions{position:absolute;right:6px;top:6px;display:flex;gap:4px;z-index:3;opacity:0;transform:translateY(-2px);transition:.14s}
+.clip:hover .clip-actions,.clip:focus-within .clip-actions,.clip.selected .clip-actions{opacity:1;transform:none}
+.icon-btn{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:rgba(9,13,14,.62);color:#fff;cursor:pointer;backdrop-filter:blur(6px);transition:.12s}
+.icon-btn:hover{background:rgba(9,13,14,.86)}
+.icon-btn.on{color:#f5c451}
+.icon-btn svg{width:13px;height:13px}
+.clip-body{padding:10px 11px 11px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.clip-title{font-weight:650;font-size:12.5px;line-height:1.36;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.clip-meta{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;min-width:0}
+.clip-meta > span{overflow:hidden;text-overflow:ellipsis}
+.source-dot{width:7px;height:7px;border-radius:2px;background:var(--c,#888);flex:none;display:inline-block}
+.sep{opacity:.5;flex:none}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:9.5px;padding:2px 6px;border-radius:4px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);cursor:pointer;transition:.12s}
+.tag:hover{color:var(--accent-ink);border-color:var(--accent)}
+.tag.add{display:inline-flex;align-items:center;gap:3px;border-style:dashed}
+.tag.add svg{width:9px;height:9px}
+
+.text-media{height:100%;padding:11px 11px 8px;display:flex;flex-direction:column;gap:7px;background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface-2)), var(--surface))}
+.text-media .lang{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--muted);font-weight:600}
+.text-media .mono{font-family:var(--mono);font-size:9.5px;line-height:1.62;color:var(--fg-2);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.file-media{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:radial-gradient(circle at 50% 34%, var(--surface-2), var(--surface))}
+.file-badge{width:42px;height:52px;border-radius:5px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;color:var(--c);border:1px solid color-mix(in srgb, var(--c) 38%, var(--line));background:color-mix(in srgb, var(--c) 11%, var(--surface));position:relative}
+.file-badge::after{content:"";position:absolute;top:-1px;right:-1px;border:7px solid transparent;border-top-color:var(--app);border-right-color:var(--app)}
+.file-name{font-size:9px;color:var(--muted);max-width:82%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link-domain{position:absolute;left:7px;bottom:7px;display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:6px;background:rgba(9,13,14,.62);color:#fff;font-size:9px;font-family:var(--mono);backdrop-filter:blur(6px);z-index:2;max-width:calc(100% - 14px)}
+.link-domain svg{width:10px;height:10px;flex:none}
+.link-domain span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 20px;color:var(--muted)}
+.empty-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);margin-bottom:14px}
+.empty-ico svg{width:22px;height:22px}
+.empty h2{margin:0 0 6px;font-size:15px;color:var(--fg)}
+.empty p{margin:0;font-size:11.5px;max-width:34ch}
+.empty button{margin-top:14px}
+
+/* list view */
+.main.list .grid{display:flex;flex-direction:column;gap:6px}
+.main.list .clip{flex-direction:row;align-items:center;gap:10px;padding:6px;border-radius:10px}
+.main.list .clip:hover{transform:none}
+.main.list .clip-media{width:84px;height:54px;aspect-ratio:auto;border-radius:7px;flex:none}
+.main.list .clip-media .type-chip,.main.list .clip-actions{display:none}
+.main.list .clip-body{padding:0 6px;flex:1}
+.main.list .clip-title{-webkit-line-clamp:1}
+.main.list .tags{display:none}
+.main.list .text-media{padding:6px}
+.main.list .text-media .mono{font-size:7.5px;-webkit-line-clamp:3}
+.main.list .file-badge{width:28px;height:34px;font-size:7px;padding-bottom:3px}
+.main.list .file-name{display:none}
+
+/* ---------- inspector ---------- */
+.inspector{grid-row:2;grid-column:3;border-left:1px solid var(--line);background:var(--app);overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.insp-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;position:sticky;top:0;background:var(--app);z-index:2}
+.insp-title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.insp-close{display:none;width:28px;height:28px;place-items:center;border:0;background:var(--surface-2);border-radius:7px;color:var(--muted);cursor:pointer}
+.insp-close svg{width:14px;height:14px}
+.insp-preview{margin:0 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2);aspect-ratio:16/10;position:relative}
+.insp-preview > svg{width:100%;height:100%}
+.insp-text{margin:0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-family:var(--mono);font-size:10.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto;color:var(--fg-2)}
+.insp-body{padding:13px 16px 26px;display:flex;flex-direction:column;gap:13px}
+.insp-name{font-size:14.5px;font-weight:700;line-height:1.4;text-wrap:pretty}
+.insp-actions{display:flex;gap:6px;flex-wrap:wrap}
+.insp-actions .btn.primary{flex:1;justify-content:center;min-width:96px}
+.insp-section{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.insp-section-title{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.tiny{font-family:var(--mono);font-size:8.5px;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400;border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+.ocr{margin:0;font-size:10.5px;line-height:1.65;color:var(--fg-2);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 10px;max-height:96px;overflow:auto}
+.meta{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.meta-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.meta-row dt{color:var(--muted);font-size:10.5px;flex:none}
+.meta-row dd{margin:0;text-align:right;font-family:var(--mono);font-size:10px;color:var(--fg-2);word-break:break-all;min-width:0}
+.meta-app{display:inline-flex;align-items:center;gap:5px;font-family:var(--sans);font-size:10.5px}
+.meta-app i{width:7px;height:7px;border-radius:2px;background:var(--c);display:inline-block}
+.url-box{display:flex;align-items:flex-start;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-family:var(--mono);font-size:9.5px;line-height:1.5;color:var(--accent-ink);word-break:break-all;cursor:pointer}
+.url-box svg{width:12px;height:12px;flex:none;margin-top:2px}
+.insp-tags{display:flex;gap:5px;flex-wrap:wrap}
+.insp-tags .tag{font-size:10px;padding:3px 8px}
+.insp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;color:var(--muted);gap:10px}
+.insp-empty .empty-ico{margin:0}
+.insp-empty h2{font-size:14px;color:var(--fg);margin:0}
+.insp-empty p{font-size:11px;margin:0;max-width:24ch}
+
+/* ---------- statusbar ---------- */
+.statusbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 16px;border-top:1px solid var(--line);background:var(--app);font-size:9.5px;color:var(--muted);font-family:var(--mono);min-width:0;overflow:hidden;white-space:nowrap}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);flex:none;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.statusbar .right{margin-left:auto;display:flex;gap:12px;align-items:center;overflow:hidden}
+.statusbar b{font-weight:600;color:var(--fg-2)}
+.status-sep{width:1px;height:12px;background:var(--line-strong);flex:none}
+
+/* ---------- quick panel ---------- */
+.quick-overlay{position:absolute;inset:0;z-index:60;background:rgba(5,8,9,.46);backdrop-filter:blur(5px);display:flex;align-items:flex-start;justify-content:center;padding:11vh 16px 16px}
+.quick-overlay[hidden]{display:none!important}
+.quick-panel{width:min(620px,100%);background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+.quick-search{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.quick-search svg{width:16px;height:16px;color:var(--muted);flex:none}
+.quick-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font-size:14px}
+.quick-input::placeholder{color:var(--muted)}
+.quick-list{max-height:326px;overflow:auto;padding:6px}
+.quick-row{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:9px;cursor:pointer;transition:background .1s}
+.quick-row:hover,.quick-row.sel{background:var(--surface-2)}
+.quick-thumb{width:40px;height:30px;border-radius:6px;overflow:hidden;flex:none;background:var(--surface-3);border:1px solid var(--line)}
+.quick-thumb > svg{width:100%;height:100%}
+.mini-text,.mini-file{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-family:var(--mono);font-size:8px;font-weight:700}
+.mini-text svg{width:14px;height:14px}
+.mini-file{color:var(--c)}
+.quick-info{flex:1;min-width:0}
+.quick-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-sub{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-type{color:var(--muted);flex:none;display:grid;place-items:center;width:24px}
+.quick-type svg{width:14px;height:14px}
+.quick-empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:11.5px}
+.quick-foot{display:flex;gap:16px;align-items:center;padding:8px 15px;border-top:1px solid var(--line);font-size:9.5px;color:var(--muted);font-family:var(--mono)}
+.quick-foot span{display:inline-flex;align-items:center;gap:4px}
+.quick-foot kbd{font-family:var(--mono);font-size:9px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface-2);color:var(--muted)}
+.qf-right{margin-left:auto}
+
+/* ---------- toast ---------- */
+.toast{position:absolute;left:50%;bottom:44px;transform:translateX(-50%) translateY(8px);background:var(--fg);color:var(--app);padding:8px 14px;border-radius:9px;font-size:11px;opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:80;box-shadow:var(--shadow);white-space:nowrap;max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){.app{grid-template-columns:214px minmax(0,1fr) 304px}}
+@media (max-width:1020px){
+  .app{grid-template-columns:214px minmax(0,1fr)}
+  .inspector{display:none}
+  .inspector.open{display:flex;position:absolute;top:54px;right:0;bottom:30px;width:min(340px,86vw);z-index:40;box-shadow:var(--shadow);border-left:1px solid var(--line-strong)}
+  .insp-close{display:grid}
+}
+@media (max-width:760px){
+  body{padding-block:8px}
+  .app{grid-template-columns:1fr;grid-template-rows:54px minmax(0,1fr) 30px;height:calc(100dvh - 16px);border-radius:14px}
+  .sidebar{display:none}
+  .main{grid-row:2;grid-column:1}
+  .statusbar{grid-row:3}
+  .titlebar{gap:8px;padding:0 8px 0 12px}
+  .brand{width:auto}
+  .brand-sub{display:none}
+  .brand-name{font-size:12px}
+  .search{max-width:none;height:32px}
+  .search .kbd{display:none}
+  .win-controls{display:none}
+  .main-inner{padding:14px 14px 36px}
+  .main-head{align-items:flex-start}
+  h1{font-size:19px}
+  .sort-btn span{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+  .statusbar .hide-sm{display:none}
+  .proto-hint{display:none}
+  .inspector.open{top:54px;bottom:30px;width:min(340px,92vw)}
+  .quick-overlay{padding-top:8vh}
+}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app" id="app">
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="3.5" y="7" width="15" height="18" rx="4" fill="currentColor" opacity=".16"/>
+        <rect x="7" y="4" width="15" height="18" rx="4" fill="currentColor" opacity=".36"/>
+        <rect x="10.5" y="1" width="15" height="18" rx="4" fill="currentColor"/>
+        <rect x="14.5" y="6" width="7.5" height="2.2" rx="1.1" fill="var(--app)"/>
+        <rect x="14.5" y="10" width="4.5" height="2.2" rx="1.1" fill="var(--app)" opacity=".7"/>
+      </svg>
+      <span class="brand-text"><span class="brand-name">随手存</span><span class="brand-sub">ClipNest</span></span>
+    </div>
+    <div class="search">
+      <span class="search-ico" id="searchIco"></span>
+      <input id="globalSearch" type="search" placeholder="搜索图片、链接、文本、文件…" autocomplete="off" aria-label="搜索剪贴板内容">
+      <kbd class="kbd">Ctrl K</kbd>
+    </div>
+    <div class="tb-actions">
+      <button class="icon-btn-sm" id="quickBtn" title="快速面板 (Ctrl Alt Space)" aria-label="打开快速面板"></button>
+      <button class="icon-btn-sm" id="themeBtn" title="切换主题" aria-label="切换深浅主题"></button>
+      <div class="win-controls">
+        <button class="win-btn" data-win="min" title="最小化"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 8h10"/></svg></button>
+        <button class="win-btn" data-win="max" title="最大化"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg></button>
+        <button class="win-btn close" data-win="close" title="关闭"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="nav-scroll" id="navScroll"></div>
+    <div class="storage">
+      <div class="storage-head"><span>本地存储</span><b>1.83 GB</b></div>
+      <div class="storage-foot" style="margin-top:8px"><span>永久保留 · 不自动清理</span><span>手动删除</span></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="main-inner">
+      <div class="main-head" id="mainHead"></div>
+      <div class="chips" id="chips"></div>
+      <div id="groups"></div>
+    </div>
+  </main>
+
+  <aside class="inspector" id="inspector"></aside>
+
+  <footer class="statusbar">
+    <span class="status-dot"></span>
+    <span>监听中 · 已捕获 <b>12,847</b> 条</span>
+    <span class="status-sep"></span>
+    <span class="hide-sm">去重命中 <b>1,284</b> 次 · 未重复落库</span>
+    <span class="status-sep hide-sm"></span>
+    <span class="hide-sm">上次捕获 <b id="lastCapture">2 秒前</b></span>
+    <span class="right"><span class="proto-hint">交互原型 · Ctrl K 搜索 · Ctrl Alt Space 快速面板</span></span>
+  </footer>
+
+  <div class="quick-overlay" id="quickOverlay" hidden>
+    <div class="quick-panel" role="dialog" aria-label="快速面板">
+      <div class="quick-search">
+        <span id="quickIco"></span>
+        <input class="quick-input" id="quickInput" placeholder="搜索并复制…" autocomplete="off" aria-label="快速搜索">
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <div class="quick-list" id="quickList"></div>
+      <div class="quick-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 复制</span>
+        <span><kbd>Esc</kbd> 关闭</span>
+        <span class="qf-right">最近捕获</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- icons ----------
+  const ico = (p) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const ICONS = {
+    all: ico('<rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/>'),
+    star: ico('<path d="M8 1.9l1.85 3.75 4.15.6-3 2.93.71 4.12L8 11.36l-3.71 1.94.71-4.12-3-2.93 4.15-.6z"/>'),
+    image: ico('<rect x="2" y="3" width="12" height="10" rx="2"/><circle cx="5.6" cy="6.4" r="1"/><path d="M3 12l3.4-3.4 2.4 2.4 2.1-2.1L14 12"/>'),
+    link: ico('<path d="M6.6 9.4l2.8-2.8"/><path d="M7.1 5.4l1-1a3 3 0 014.3 4.3l-1 1"/><path d="M8.9 10.6l-1 1a3 3 0 01-4.3-4.3l1-1"/>'),
+    text: ico('<path d="M3 4h10M3 8h10M3 12h6"/>'),
+    file: ico('<path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/>'),
+    tag: ico('<path d="M2 8V3h5l7 7-5 5-7-7z"/><circle cx="5.6" cy="5.6" r=".9"/>'),
+    globe: ico('<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2.1 2 2.1 10 0 12M8 2c-2.1 2-2.1 10 0 12"/>'),
+    clock: ico('<circle cx="8" cy="8" r="6"/><path d="M8 5v3.4l2.4 1.4"/>'),
+    settings: ico('<circle cx="8" cy="8" r="2.1"/><path d="M8 1.3v2M8 12.7v2M1.3 8h2M12.7 8h2M3.3 3.3l1.4 1.4M11.3 11.3l1.4 1.4M12.7 3.3l-1.4 1.4M4.7 11.3l-1.4 1.4"/>'),
+    search: ico('<circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4L14 14"/>'),
+    grid: ico('<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>'),
+    list: ico('<path d="M5 4h9M5 8h9M5 12h9"/><circle cx="2.2" cy="4" r=".7" fill="currentColor" stroke="none"/><circle cx="2.2" cy="8" r=".7" fill="currentColor" stroke="none"/><circle cx="2.2" cy="12" r=".7" fill="currentColor" stroke="none"/>'),
+    copy: ico('<rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"/><path d="M10.5 5.5V3.7c0-.9-.7-1.7-1.7-1.7H3.7C2.7 2 2 2.8 2 3.7v5.1c0 .9.7 1.7 1.7 1.7h1.8"/>'),
+    trash: ico('<path d="M2.8 4h10.4M6 4V2.6h4V4M4.4 4l.6 9.2h6l.6-9.2"/>'),
+    external: ico('<path d="M9.2 2H14v4.8"/><path d="M14 2L7.4 8.6"/><path d="M11.6 9.4v3.4c0 .7-.6 1.2-1.2 1.2H3.2c-.7 0-1.2-.6-1.2-1.2V5.6c0-.7.6-1.2 1.2-1.2h3.4"/>'),
+    close: ico('<path d="M4 4l8 8M12 4l-8 8"/>'),
+    plus: ico('<path d="M8 3v10M3 8h10"/>'),
+    chevron: ico('<path d="M4 6l4 4 4-4"/>'),
+    spark: ico('<path d="M8.6 1.8L3.8 9h3.3L7 14.2 11.8 7H8.5z"/>'),
+    sun: ico('<circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.1 3.1l1.1 1.1M11.8 11.8l1.1 1.1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1"/>'),
+    moon: ico('<path d="M13.4 9.7A6 6 0 015.9 2.2 6 6 0 1013.4 9.7z"/>'),
+    check: ico('<path d="M3 8.5l3.1 3L13 4.7"/>'),
+    filter: ico('<path d="M2.2 3h11.6l-4.4 5.4V13l-2.8 1.4V8.4z"/>')
+  };
+
+  // ---------- svg thumbs ----------
+  const SVG = {
+    dashboard: `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="480" height="300" fill="#0f151a"/>
+      <rect width="480" height="30" fill="#141c22"/>
+      <circle cx="16" cy="15" r="3.4" fill="#2b3a42"/><circle cx="28" cy="15" r="3.4" fill="#2b3a42"/><circle cx="40" cy="15" r="3.4" fill="#2b3a42"/>
+      <rect x="52" y="11" width="66" height="8" rx="4" fill="#243039"/>
+      <rect x="398" y="9" width="66" height="12" rx="6" fill="#1d2932"/>
+      <rect y="30" width="88" height="270" fill="#131a20"/>
+      <rect x="12" y="48" width="26" height="7" rx="3.5" fill="#3ec9b4"/>
+      <rect x="44" y="48" width="30" height="7" rx="3.5" fill="#26343d"/>
+      <rect x="12" y="70" width="22" height="5" rx="2.5" fill="#2a3740"/><rect x="40" y="70" width="34" height="5" rx="2.5" fill="#2a3740"/>
+      <rect x="12" y="84" width="18" height="5" rx="2.5" fill="#2a3740"/><rect x="36" y="84" width="28" height="5" rx="2.5" fill="#2a3740"/>
+      <rect x="12" y="98" width="24" height="5" rx="2.5" fill="#2a3740"/><rect x="42" y="98" width="22" height="5" rx="2.5" fill="#2a3740"/>
+      <rect x="100" y="46" width="212" height="9" rx="4.5" fill="#e6edf1"/>
+      <rect x="100" y="62" width="128" height="6" rx="3" fill="#3a4952"/>
+      <rect x="320" y="44" width="146" height="30" rx="8" fill="#1a242c"/>
+      <rect x="336" y="56" width="52" height="6" rx="3" fill="#3a4952"/>
+      <rect x="100" y="88" width="107" height="60" rx="8" fill="#172129"/>
+      <rect x="112" y="100" width="34" height="5" rx="2.5" fill="#42525c"/><rect x="112" y="113" width="52" height="12" rx="4" fill="#dbe6ec"/>
+      <rect x="219" y="88" width="107" height="60" rx="8" fill="#172129"/>
+      <rect x="231" y="100" width="40" height="5" rx="2.5" fill="#42525c"/><rect x="231" y="113" width="44" height="12" rx="4" fill="#dbe6ec"/>
+      <rect x="338" y="88" width="128" height="60" rx="8" fill="#172129"/>
+      <rect x="350" y="100" width="30" height="5" rx="2.5" fill="#42525c"/><rect x="350" y="113" width="60" height="12" rx="4" fill="#3ec9b4"/>
+      <rect x="100" y="162" width="228" height="122" rx="8" fill="#161f26"/>
+      <rect x="114" y="176" width="54" height="5" rx="2.5" fill="#42525c"/>
+      <g fill="#2b9e8d">
+        <rect x="116" y="238" width="18" height="28" rx="3"/><rect x="142" y="222" width="18" height="44" rx="3"/>
+        <rect x="168" y="230" width="18" height="36" rx="3"/><rect x="194" y="208" width="18" height="58" rx="3"/>
+        <rect x="220" y="218" width="18" height="48" rx="3"/><rect x="246" y="196" width="18" height="70" rx="3"/>
+        <rect x="272" y="212" width="18" height="54" rx="3"/><rect x="298" y="188" width="18" height="78" rx="3"/>
+      </g>
+      <rect x="338" y="162" width="128" height="122" rx="8" fill="#161f26"/>
+      <circle cx="402" cy="216" r="30" fill="none" stroke="#24323b" stroke-width="10"/>
+      <circle cx="402" cy="216" r="30" fill="none" stroke="#3ec9b4" stroke-width="10" stroke-dasharray="118 200" stroke-linecap="round" transform="rotate(-90 402 216)"/>
+      <rect x="386" y="256" width="32" height="5" rx="2.5" fill="#42525c"/>
+    </svg>`,
+    code: `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="480" height="300" fill="#0b1016"/>
+      <rect width="480" height="28" fill="#111820"/>
+      <rect x="10" y="9" width="86" height="10" rx="5" fill="#1b2733"/>
+      <rect x="104" y="9" width="72" height="10" rx="5" fill="#151f29"/>
+      <rect x="420" y="8" width="46" height="12" rx="6" fill="#1d2a36"/>
+      <rect y="28" width="44" height="272" fill="#0e151c"/>
+      <g fill="#33424e">
+        <rect x="20" y="48" width="10" height="5" rx="2.5"/><rect x="20" y="66" width="10" height="5" rx="2.5"/><rect x="20" y="84" width="10" height="5" rx="2.5"/>
+        <rect x="20" y="102" width="10" height="5" rx="2.5"/><rect x="20" y="120" width="10" height="5" rx="2.5"/><rect x="20" y="138" width="10" height="5" rx="2.5"/>
+        <rect x="20" y="156" width="10" height="5" rx="2.5"/><rect x="20" y="174" width="10" height="5" rx="2.5"/><rect x="20" y="192" width="10" height="5" rx="2.5"/>
+        <rect x="20" y="210" width="10" height="5" rx="2.5"/><rect x="20" y="228" width="10" height="5" rx="2.5"/><rect x="20" y="246" width="10" height="5" rx="2.5"/>
+        <rect x="20" y="264" width="10" height="5" rx="2.5"/>
+      </g>
+      <g>
+        <rect x="58" y="46" width="36" height="6" rx="3" fill="#c792ea"/><rect x="100" y="46" width="56" height="6" rx="3" fill="#d6deeb"/>
+        <rect x="58" y="82" width="34" height="6" rx="3" fill="#c792ea"/><rect x="98" y="82" width="40" height="6" rx="3" fill="#7dd3fc"/><rect x="144" y="82" width="52" height="6" rx="3" fill="#d6deeb"/>
+        <rect x="58" y="100" width="12" height="6" rx="3" fill="#5c6b7a"/>
+        <rect x="72" y="118" width="50" height="6" rx="3" fill="#c792ea"/><rect x="128" y="118" width="62" height="6" rx="3" fill="#7dd3fc"/><rect x="196" y="118" width="40" height="6" rx="3" fill="#d6deeb"/>
+        <rect x="58" y="136" width="12" height="6" rx="3" fill="#5c6b7a"/>
+        <rect x="72" y="154" width="64" height="6" rx="3" fill="#7dd3fc"/><rect x="142" y="154" width="76" height="6" rx="3" fill="#d6deeb"/>
+        <rect x="84" y="172" width="58" height="6" rx="3" fill="#a5e075"/><rect x="148" y="172" width="42" height="6" rx="3" fill="#d6deeb"/>
+        <rect x="84" y="190" width="34" height="6" rx="3" fill="#7dd3fc"/>
+        <rect x="58" y="208" width="34" height="6" rx="3" fill="#c792ea"/><rect x="98" y="208" width="48" height="6" rx="3" fill="#d6deeb"/>
+        <rect x="84" y="226" width="34" height="6" rx="3" fill="#a5e075"/><rect x="124" y="226" width="58" height="6" rx="3" fill="#d6deeb"/>
+        <rect x="58" y="244" width="12" height="6" rx="3" fill="#5c6b7a"/>
+        <rect x="58" y="262" width="12" height="6" rx="3" fill="#5c6b7a"/>
+      </g>
+      <rect x="58" y="160" width="2" height="54" rx="1" fill="#3ec9b4" opacity=".8"/>
+      <rect x="320" y="44" width="144" height="244" rx="8" fill="#0e151c" opacity=".7"/>
+      <rect x="334" y="58" width="54" height="5" rx="2.5" fill="#33424e"/>
+      <rect x="334" y="74" width="112" height="5" rx="2.5" fill="#22303a"/>
+      <rect x="334" y="88" width="92" height="5" rx="2.5" fill="#22303a"/>
+      <rect x="334" y="102" width="104" height="5" rx="2.5" fill="#22303a"/>
+      <rect x="334" y="116" width="74" height="5" rx="2.5" fill="#22303a"/>
+    </svg>`,
+    mobile: `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="480" height="300" fill="#e8ecee"/>
+      <circle cx="66" cy="52" r="86" fill="#dde5e8"/>
+      <circle cx="430" cy="262" r="104" fill="#dfe7e9"/>
+      <rect x="168" y="16" width="144" height="268" rx="24" fill="#0e1418"/>
+      <rect x="176" y="24" width="128" height="252" rx="17" fill="#fbfcfd"/>
+      <rect x="212" y="30" width="56" height="5" rx="2.5" fill="#141a1f"/>
+      <rect x="188" y="46" width="30" height="4" rx="2" fill="#9aa6ad"/>
+      <rect x="262" y="46" width="16" height="4" rx="2" fill="#c3ccd1"/>
+      <rect x="188" y="62" width="66" height="7" rx="3.5" fill="#141a1f"/>
+      <rect x="188" y="76" width="46" height="4" rx="2" fill="#98a4ab"/>
+      <rect x="188" y="90" width="104" height="58" rx="9" fill="#0f766e"/>
+      <rect x="198" y="102" width="42" height="5" rx="2.5" fill="#c8efe8"/>
+      <rect x="198" y="114" width="66" height="8" rx="4" fill="#ffffff"/>
+      <rect x="198" y="130" width="30" height="5" rx="2.5" fill="#9fe0d5"/>
+      <rect x="188" y="160" width="50" height="5" rx="2.5" fill="#141a1f"/>
+      <rect x="188" y="172" width="104" height="26" rx="6" fill="#eef2f3"/>
+      <circle cx="201" cy="185" r="7" fill="#cbd5d9"/>
+      <rect x="214" y="181" width="42" height="4" rx="2" fill="#7d898f"/>
+      <rect x="214" y="189" width="30" height="3" rx="1.5" fill="#b6c0c5"/>
+      <rect x="188" y="204" width="104" height="26" rx="6" fill="#eef2f3"/>
+      <circle cx="201" cy="217" r="7" fill="#cbd5d9"/>
+      <rect x="214" y="213" width="50" height="4" rx="2" fill="#7d898f"/>
+      <rect x="214" y="221" width="24" height="3" rx="1.5" fill="#b6c0c5"/>
+      <rect x="188" y="238" width="104" height="26" rx="6" fill="#eef2f3"/>
+      <circle cx="201" cy="251" r="7" fill="#cbd5d9"/>
+      <rect x="214" y="247" width="38" height="4" rx="2" fill="#7d898f"/>
+      <rect x="214" y="255" width="44" height="3" rx="1.5" fill="#b6c0c5"/>
+      <rect x="176" y="268" width="128" height="22" rx="0" fill="#ffffff"/>
+      <circle cx="204" cy="278" r="5" fill="#0f766e"/>
+      <circle cx="240" cy="278" r="5" fill="#c3ccd1"/>
+      <circle cx="276" cy="278" r="5" fill="#c3ccd1"/>
+    </svg>`,
+    design: `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><pattern id="dotgrid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d9d5cd"/></pattern></defs>
+      <rect width="480" height="300" fill="#f2f0ec"/>
+      <rect width="480" height="300" fill="url(#dotgrid)"/>
+      <rect width="34" height="300" fill="#1c2124"/>
+      <rect x="10" y="14" width="14" height="14" rx="4" fill="#3ec9b4"/>
+      <rect x="10" y="42" width="14" height="14" rx="4" fill="#333b40"/>
+      <rect x="10" y="64" width="14" height="14" rx="4" fill="#333b40"/>
+      <rect x="10" y="86" width="14" height="14" rx="4" fill="#333b40"/>
+      <rect x="10" y="108" width="14" height="14" rx="4" fill="#333b40"/>
+      <rect x="58" y="34" width="174" height="116" rx="6" fill="#ffffff" stroke="#ddd8cf"/>
+      <rect x="58" y="34" width="174" height="16" rx="6" fill="#f7f5f1"/>
+      <rect x="68" y="39" width="24" height="5" rx="2.5" fill="#a9a49b"/>
+      <rect x="74" y="64" width="72" height="7" rx="3.5" fill="#24292c"/>
+      <rect x="74" y="78" width="120" height="4" rx="2" fill="#b9b4ab"/>
+      <rect x="74" y="86" width="104" height="4" rx="2" fill="#c9c4bb"/>
+      <rect x="74" y="102" width="112" height="26" rx="5" fill="#0f766e"/>
+      <rect x="86" y="112" width="46" height="6" rx="3" fill="#d7efeb"/>
+      <rect x="74" y="136" width="42" height="4" rx="2" fill="#b9b4ab"/>
+      <rect x="248" y="34" width="150" height="92" rx="6" fill="#ffffff" stroke="#ddd8cf"/>
+      <rect x="248" y="34" width="150" height="14" rx="6" fill="#f7f5f1"/>
+      <rect x="258" y="52" width="130" height="40" rx="4" fill="#e9edf0"/>
+      <rect x="270" y="62" width="50" height="6" rx="3" fill="#141a1f"/>
+      <rect x="270" y="74" width="34" height="4" rx="2" fill="#8d989e"/>
+      <rect x="258" y="100" width="58" height="16" rx="3" fill="#0f766e"/>
+      <rect x="322" y="100" width="58" height="16" rx="3" fill="#e3e8e5"/>
+      <rect x="58" y="168" width="126" height="92" rx="6" fill="#ffffff" stroke="#ddd8cf"/>
+      <rect x="58" y="168" width="126" height="14" rx="6" fill="#f7f5f1"/>
+      <rect x="70" y="192" width="42" height="42" rx="21" fill="#a259ff" opacity=".18"/>
+      <circle cx="91" cy="213" r="13" fill="#a259ff"/>
+      <rect x="120" y="194" width="52" height="5" rx="2.5" fill="#24292c"/>
+      <rect x="120" y="204" width="44" height="4" rx="2" fill="#b9b4ab"/>
+      <rect x="120" y="212" width="48" height="4" rx="2" fill="#c9c4bb"/>
+      <rect x="120" y="230" width="40" height="12" rx="3" fill="#eef1f2"/>
+      <rect x="196" y="168" width="202" height="118" rx="6" fill="#ffffff" stroke="#ddd8cf"/>
+      <rect x="196" y="168" width="202" height="14" rx="6" fill="#f7f5f1"/>
+      <rect x="208" y="192" width="86" height="82" rx="4" fill="#eef2f3"/>
+      <rect x="220" y="204" width="62" height="5" rx="2.5" fill="#24292c"/>
+      <rect x="220" y="216" width="50" height="4" rx="2" fill="#aab4b9"/>
+      <rect x="220" y="224" width="58" height="4" rx="2" fill="#c3ccd1"/>
+      <rect x="220" y="238" width="36" height="14" rx="3" fill="#0f766e"/>
+      <rect x="220" y="258" width="50" height="4" rx="2" fill="#c3ccd1"/>
+      <rect x="306" y="192" width="80" height="24" rx="4" fill="#f6f4f0"/>
+      <rect x="306" y="224" width="80" height="24" rx="4" fill="#e7f3f0"/>
+      <rect x="306" y="256" width="80" height="18" rx="4" fill="#efe9f7"/>
+      <rect x="360" y="270" width="28" height="10" rx="5" fill="#1c2124"/>
+      <rect x="352" y="282" width="44" height="10" rx="5" fill="#0f766e"/>
+    </svg>`,
+    photo: `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2f45"/><stop offset=".5" stop-color="#6f6789"/><stop offset=".78" stop-color="#d89a78"/><stop offset="1" stop-color="#f2c39a"/></linearGradient>
+        <linearGradient id="water1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d6a86"/><stop offset=".5" stop-color="#3b3c52"/><stop offset="1" stop-color="#151c2a"/></linearGradient>
+      </defs>
+      <rect width="480" height="300" fill="url(#sky1)"/>
+      <circle cx="344" cy="128" r="34" fill="#ffe0b8" opacity=".95"/>
+      <circle cx="344" cy="128" r="58" fill="#ffd9a8" opacity=".14"/>
+      <polygon points="0,196 78,132 150,196" fill="#2b3544" opacity=".92"/>
+      <polygon points="104,202 214,110 326,202" fill="#202a38"/>
+      <polygon points="262,198 372,138 480,198" fill="#2a3442" opacity=".9"/>
+      <rect y="198" width="480" height="102" fill="url(#water1)"/>
+      <rect y="198" width="480" height="102" fill="#0a1220" opacity=".24"/>
+      <rect x="330" y="204" width="28" height="62" fill="#ffe0b8" opacity=".2"/>
+      <rect x="322" y="208" width="44" height="2" fill="#ffe0b8" opacity=".25"/>
+      <rect x="326" y="222" width="36" height="2" fill="#ffe0b8" opacity=".18"/>
+      <rect x="334" y="238" width="22" height="2" fill="#ffe0b8" opacity=".12"/>
+      <path d="M0 268 C 90 252 160 282 250 266 C 330 252 410 276 480 262" stroke="#9a8fa8" stroke-width="1.2" fill="none" opacity=".3"/>
+      <path d="M0 284 C 110 270 190 292 286 278 C 360 268 430 286 480 276" stroke="#8b809b" stroke-width="1" fill="none" opacity=".22"/>
+    </svg>`,
+    table: `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="480" height="300" fill="#f7f8f8"/>
+      <rect width="480" height="30" fill="#ffffff"/>
+      <rect x="14" y="11" width="58" height="8" rx="4" fill="#2a3134"/>
+      <rect x="410" y="9" width="54" height="12" rx="6" fill="#e6eceb"/>
+      <rect x="0" y="30" width="480" height="28" fill="#eef3f2"/>
+      <g fill="#5f6d69">
+        <rect x="16" y="40" width="42" height="6" rx="3"/><rect x="104" y="40" width="54" height="6" rx="3"/>
+        <rect x="210" y="40" width="40" height="6" rx="3"/><rect x="300" y="40" width="46" height="6" rx="3"/>
+        <rect x="396" y="40" width="38" height="6" rx="3"/>
+      </g>
+      <g stroke="#e2e8e6" stroke-width="1">
+        <path d="M0 58h480"/><path d="M0 88h480"/><path d="M0 118h480"/><path d="M0 148h480"/><path d="M0 178h480"/><path d="M0 208h480"/><path d="M0 238h480"/>
+      </g>
+      <g stroke="#e8eeec" stroke-width="1">
+        <path d="M92 30v270"/><path d="M196 30v270"/><path d="M286 30v270"/><path d="M382 30v270"/>
+      </g>
+      <rect x="286" y="30" width="96" height="270" fill="#0f766e" opacity=".05"/>
+      <g fill="#8a9692">
+        <rect x="16" y="70" width="34" height="5" rx="2.5"/><rect x="16" y="100" width="42" height="5" rx="2.5"/>
+        <rect x="16" y="130" width="28" height="5" rx="2.5"/><rect x="16" y="160" width="38" height="5" rx="2.5"/>
+        <rect x="16" y="190" width="30" height="5" rx="2.5"/><rect x="16" y="220" width="41" height="5" rx="2.5"/>
+        <rect x="16" y="250" width="24" height="5" rx="2.5"/>
+      </g>
+      <g fill="#4b5a56">
+        <rect x="104" y="70" width="58" height="5" rx="2.5"/><rect x="104" y="100" width="46" height="5" rx="2.5"/>
+        <rect x="104" y="130" width="64" height="5" rx="2.5"/><rect x="104" y="160" width="52" height="5" rx="2.5"/>
+        <rect x="104" y="190" width="60" height="5" rx="2.5"/><rect x="104" y="220" width="44" height="5" rx="2.5"/>
+        <rect x="104" y="250" width="56" height="5" rx="2.5"/>
+      </g>
+      <g fill="#8a9692">
+        <rect x="210" y="70" width="32" height="5" rx="2.5"/><rect x="210" y="100" width="38" height="5" rx="2.5"/>
+        <rect x="210" y="130" width="26" height="5" rx="2.5"/><rect x="210" y="160" width="34" height="5" rx="2.5"/>
+        <rect x="210" y="190" width="30" height="5" rx="2.5"/><rect x="210" y="220" width="36" height="5" rx="2.5"/>
+        <rect x="210" y="250" width="22" height="5" rx="2.5"/>
+      </g>
+      <g fill="#0b5c56" font-family="monospace" font-size="9">
+        <text x="298" y="74">+12.4%</text><text x="298" y="104">+8.1%</text><text x="298" y="134">-2.3%</text>
+        <text x="298" y="164">+21.0%</text><text x="298" y="194">+4.7%</text><text x="298" y="224">+9.8%</text><text x="298" y="254">+15.2%</text>
+      </g>
+      <g fill="#8a9692">
+        <rect x="396" y="70" width="30" height="5" rx="2.5"/><rect x="396" y="100" width="24" height="5" rx="2.5"/>
+        <rect x="396" y="130" width="34" height="5" rx="2.5"/><rect x="396" y="160" width="28" height="5" rx="2.5"/>
+        <rect x="396" y="190" width="22" height="5" rx="2.5"/><rect x="396" y="220" width="30" height="5" rx="2.5"/>
+        <rect x="396" y="250" width="26" height="5" rx="2.5"/>
+      </g>
+    </svg>`
+  };
+
+  function og(id, c1, c2, accent2){
+    return `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="og-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+      <rect width="480" height="300" fill="url(#og-${id})"/>
+      <circle cx="404" cy="58" r="92" fill="${accent2}" opacity=".22"/>
+      <circle cx="86" cy="262" r="104" fill="#ffffff" opacity=".07"/>
+      <circle cx="330" cy="222" r="46" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".22"/>
+      <circle cx="330" cy="222" r="72" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".12"/>
+      <rect x="46" y="70" width="64" height="8" rx="4" fill="#ffffff" opacity=".55"/>
+      <rect x="46" y="96" width="286" height="15" rx="7.5" fill="#ffffff" opacity=".95"/>
+      <rect x="46" y="122" width="236" height="15" rx="7.5" fill="#ffffff" opacity=".9"/>
+      <rect x="46" y="154" width="164" height="8" rx="4" fill="#ffffff" opacity=".5"/>
+      <rect x="46" y="182" width="92" height="30" rx="15" fill="#ffffff" opacity=".16"/>
+      <rect x="58" y="194" width="68" height="6" rx="3" fill="#ffffff" opacity=".75"/>
+      <g fill="#ffffff" opacity=".32">
+        <circle cx="46" cy="246" r="3"/><circle cx="58" cy="246" r="3"/><circle cx="70" cy="246" r="3"/>
+      </g>
+      <rect x="46" y="258" width="120" height="5" rx="2.5" fill="#ffffff" opacity=".25"/>
+    </svg>`;
+  }
+  SVG.ogTeal = og('teal', '#0f766e', '#0a3d3a', '#5eead4');
+  SVG.ogIndigo = og('indigo', '#3f4ea8', '#171b3d', '#a5b4fc');
+  SVG.ogAmber = og('amber', '#9a5a1f', '#3d2213', '#fcd34d');
+
+  const TYPE_LABEL = { image:'图片', link:'链接', text:'文本', file:'文件' };
+  const DAY_LABEL = { today:'今天', yesterday:'昨天', earlier:'更早' };
+
+  // ---------- sample data ----------
+  const DATA = [
+    {id:'c1',type:'image',title:'数据看板改版 · 首页截图',source:'Chrome',appColor:'#3B82F6',day:'today',time:'09:41',tags:['工作','数据'],starred:true,thumb:'dashboard',meta:'1920 × 1080',size:'412 KB',hits:3,ocr:'访问趋势  本月 128,430  环比 +12.4% ｜ 转化率 3.82% ｜ 客单价 ¥286'},
+    {id:'c2',type:'link',title:'Tailwind CSS v4.0 正式发布：引擎重写与性能提升',source:'Chrome',appColor:'#3B82F6',day:'today',time:'09:32',tags:['前端','参考'],starred:false,thumb:'ogTeal',domain:'tailwindcss.com',url:'https://tailwindcss.com/blog/tailwindcss-v4',meta:'链接',hits:1},
+    {id:'c3',type:'text',title:'gRPC 超时与重试配置片段',source:'VS Code',appColor:'#2F81F7',day:'today',time:'09:18',tags:['代码'],starred:false,lang:'C#',text:'var retryPolicy = new RetryPolicy {\n    MaxAttempts = 3,\n    InitialBackoff = TimeSpan.FromMilliseconds(200),\n    BackoffMultiplier = 1.5,\n    MaxBackoff = TimeSpan.FromSeconds(2)\n};\nservices.AddGrpcClient<ClipServiceClient>(o =>\n    o.Address = new Uri("https://localhost:7042"));',meta:'38 行 · 1.2 KB',hits:2},
+    {id:'c4',type:'image',title:'登录页视觉稿 · 深色版',source:'Figma',appColor:'#A259FF',day:'today',time:'09:05',tags:['设计'],starred:true,thumb:'design',meta:'1440 × 900',size:'286 KB',hits:0,ocr:'欢迎回来  登录以继续  邮箱地址  密码  记住我  忘记密码'},
+    {id:'c5',type:'file',title:'Q4 产品规划.pdf',source:'微信',appColor:'#22C55E',day:'today',time:'08:52',tags:['工作','待办'],starred:false,ext:'PDF',extColor:'#D9483B',fileName:'Q4 产品规划.pdf',size:'2.4 MB',meta:'2.4 MB',hits:1},
+    {id:'c6',type:'text',title:'会议结论 · 采集链路优先',source:'微信',appColor:'#22C55E',day:'today',time:'08:47',tags:['待办'],starred:false,lang:'TEXT',text:'本周先打通采集链路：监听、哈希去重、入库、搜索。预览和标签整理放第二阶段。下周一前给出可运行的托盘版本。',meta:'56 字',hits:0},
+    {id:'c7',type:'image',title:'移动端首页 · 信息流卡片',source:'Figma',appColor:'#A259FF',day:'today',time:'08:30',tags:['设计','移动端'],starred:false,thumb:'mobile',meta:'750 × 1624',size:'198 KB',hits:2,ocr:'今日推荐  查看全部  继续阅读'},
+    {id:'c8',type:'link',title:'SQLite FTS5 扩展与中文检索实践',source:'Chrome',appColor:'#3B82F6',day:'today',time:'08:12',tags:['后端','参考'],starred:false,thumb:'ogIndigo',domain:'sqlite.org',url:'https://sqlite.org/fts5.html',meta:'链接',hits:1},
+    {id:'c9',type:'image',title:'NullReferenceException 堆栈截图',source:'VS Code',appColor:'#2F81F7',day:'yesterday',time:'18:22',tags:['代码','排查'],starred:false,thumb:'code',meta:'1280 × 720',size:'96 KB',hits:4,ocr:'System.NullReferenceException: Object reference not set to an instance of an object. at ClipNest.Capture.ClipboardReader.ReadAsync()'},
+    {id:'c10',type:'text',title:'去重查询 SQL',source:'VS Code',appColor:'#2F81F7',day:'yesterday',time:'17:40',tags:['代码'],starred:false,lang:'SQL',text:'SELECT id FROM clip_item\nWHERE content_hash = @hash\n  AND created_at > @window\nORDER BY created_at DESC\nLIMIT 1;',meta:'4 行 · 210 B',hits:6},
+    {id:'c11',type:'link',title:'AddClipboardFormatListener 函数文档',source:'Chrome',appColor:'#3B82F6',day:'yesterday',time:'16:15',tags:['参考'],starred:false,thumb:'ogAmber',domain:'learn.microsoft.com',url:'https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-addclipboardformatlistener',meta:'链接',hits:0},
+    {id:'c12',type:'file',title:'设计规范_v3.fig',source:'Figma',appColor:'#A259FF',day:'yesterday',time:'15:02',tags:['设计'],starred:false,ext:'FIG',extColor:'#A259FF',fileName:'设计规范_v3.fig',size:'8.7 MB',meta:'8.7 MB',hits:1},
+    {id:'c13',type:'image',title:'桌面壁纸参考 · 暮色山脉',source:'Chrome',appColor:'#3B82F6',day:'yesterday',time:'14:20',tags:['灵感'],starred:false,thumb:'photo',meta:'2560 × 1440',size:'1.1 MB',hits:0},
+    {id:'c14',type:'text',title:'性能目标随手记',source:'记事本',appColor:'#64748B',day:'yesterday',time:'11:05',tags:['待办'],starred:false,lang:'TEXT',text:'搜索要做到 100ms 内返回，优先 FTS5 trigram；列表必须虚拟化，缩略图按需解码，内存缓存上限 128MB。',meta:'44 字',hits:0},
+    {id:'c15',type:'image',title:'表格导出格式对比',source:'Chrome',appColor:'#3B82F6',day:'earlier',time:'周三 15:26',tags:['数据'],starred:false,thumb:'table',meta:'1600 × 900',size:'233 KB',hits:2,ocr:'CSV  XLSX  JSON  导出耗时  文件大小'},
+    {id:'c16',type:'link',title:'Tauri 与 WPF 桌面应用内存占用实测',source:'Chrome',appColor:'#3B82F6',day:'earlier',time:'周二 10:18',tags:['调研'],starred:false,thumb:'ogTeal',domain:'dev.to',url:'https://dev.to/desktop-memory-benchmark',meta:'链接',hits:1},
+    {id:'c17',type:'text',title:'clip_item 表结构',source:'VS Code',appColor:'#2F81F7',day:'earlier',time:'周一 16:40',tags:['代码'],starred:false,lang:'SQL',text:'clip_item(\n  id, type, content_hash, blob_id,\n  source_app, created_at, last_seen_at,\n  tags, favorite, hit_count\n)\nUNIQUE(content_hash)',meta:'8 行 · 320 B',hits:0},
+    {id:'c18',type:'file',title:'竞品截图打包.zip',source:'微信',appColor:'#22C55E',day:'earlier',time:'周一 09:12',tags:['调研'],starred:false,ext:'ZIP',extColor:'#8A6D3B',fileName:'竞品截图打包.zip',size:'34 MB',meta:'34 MB',hits:0}
+  ];
+
+  const NAV = [
+    {label:null, items:[
+      {id:'all',label:'全部内容',icon:'all',count:'12,847'},
+      {id:'starred',label:'收藏',icon:'star',count:'36'}
+    ]},
+    {label:'类型', items:[
+      {id:'type:image',label:'图片',icon:'image',count:'5,204'},
+      {id:'type:link',label:'链接',icon:'link',count:'3,118'},
+      {id:'type:text',label:'文本',icon:'text',count:'4,190'},
+      {id:'type:file',label:'文件',icon:'file',count:'335'}
+    ]},
+    {label:'标签', items:[
+      {id:'tag:工作',label:'工作',dot:'#3B82F6',count:'1,208',hash:true},
+      {id:'tag:设计',label:'设计',dot:'#A259FF',count:'986',hash:true},
+      {id:'tag:代码',label:'代码',dot:'#0EA5E9',count:'1,432',hash:true},
+      {id:'tag:待办',label:'待办',dot:'#F59E0B',count:'214',hash:true}
+    ]},
+    {label:'来源', items:[
+      {id:'source:Chrome',label:'Chrome',dot:'#3B82F6',count:'4,620'},
+      {id:'source:VS Code',label:'VS Code',dot:'#2F81F7',count:'3,015'},
+      {id:'source:Figma',label:'Figma',dot:'#A259FF',count:'1,120'},
+      {id:'source:微信',label:'微信',dot:'#22C55E',count:'2,340'},
+      {id:'source:记事本',label:'记事本',dot:'#64748B',count:'402'}
+    ]},
+    {label:'时间', items:[
+      {id:'time:today',label:'今天',icon:'clock',count:'214'},
+      {id:'time:yesterday',label:'昨天',icon:'clock',count:'389'},
+      {id:'time:earlier',label:'更早',icon:'clock',count:'1,309'}
+    ]}
+  ];
+
+  const FILTER_META = {
+    all:{title:'全部内容',sub:'共 12,847 条 · 今日 214 条 · 去重 1,284 次'},
+    starred:{title:'收藏',sub:'36 条已收藏 · 跨分类统一查看'},
+    'type:image':{title:'图片',sub:'5,204 张 · 占用 1.24 GB'},
+    'type:link':{title:'链接',sub:'3,118 条 · 来自 486 个站点'},
+    'type:text':{title:'文本',sub:'4,190 条 · 已建立全文索引'},
+    'type:file':{title:'文件',sub:'335 个 · 占用 521 MB'},
+    'tag:工作':{title:'# 工作',sub:'1,208 条 · 按标签聚合'},
+    'tag:设计':{title:'# 设计',sub:'986 条 · 按标签聚合'},
+    'tag:代码':{title:'# 代码',sub:'1,432 条 · 按标签聚合'},
+    'tag:待办':{title:'# 待办',sub:'214 条 · 按标签聚合'},
+    'source:Chrome':{title:'Chrome',sub:'4,620 条 · 按来源应用'},
+    'source:VS Code':{title:'VS Code',sub:'3,015 条 · 按来源应用'},
+    'source:Figma':{title:'Figma',sub:'1,120 条 · 按来源应用'},
+    'source:微信':{title:'微信',sub:'2,340 条 · 按来源应用'},
+    'source:记事本':{title:'记事本',sub:'402 条 · 按来源应用'},
+    'time:today':{title:'今天',sub:'214 条 · 09:41 最后捕获'},
+    'time:yesterday':{title:'昨天',sub:'389 条'},
+    'time:earlier':{title:'更早',sub:'1,309 条 · 永久保留'}
+  };
+
+  const CHIPS = [
+    {id:'all',label:'全部'},
+    {id:'type:image',label:'图片'},
+    {id:'type:link',label:'链接'},
+    {id:'type:text',label:'文本'},
+    {id:'type:file',label:'文件'},
+    {id:'starred',label:'收藏'},
+    {id:'time:today',label:'今天'}
+  ];
+
+  const state = { filter:'all', query:'', view:'grid', sort:'new', selectedId:'c1' };
+
+  const $ = (s) => document.querySelector(s);
+  const appEl = $('#app');
+  const navScroll = $('#navScroll');
+  const mainEl = $('#main');
+  const mainHead = $('#mainHead');
+  const chipsEl = $('#chips');
+  const groupsEl = $('#groups');
+  const inspectorEl = $('#inspector');
+  const quickOverlay = $('#quickOverlay');
+  const quickInput = $('#quickInput');
+  const quickList = $('#quickList');
+  const toastEl = $('#toast');
+  const globalSearch = $('#globalSearch');
+  const themeBtn = $('#themeBtn');
+  const quickBtn = $('#quickBtn');
+
+  // ---------- utils ----------
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>toastEl.classList.remove('show'), 1900);
+  }
+
+  function matches(it){
+    const f = state.filter;
+    if(f==='starred'){ if(!it.starred) return false; }
+    else if(f.startsWith('type:') && it.type !== f.slice(5)) return false;
+    else if(f.startsWith('tag:') && !it.tags.includes(f.slice(4))) return false;
+    else if(f.startsWith('source:') && it.source !== f.slice(7)) return false;
+    else if(f.startsWith('time:') && it.day !== f.slice(5)) return false;
+
+    if(state.query){
+      const q = state.query.toLowerCase();
+      const hay = [it.title, it.source, it.text || '', it.domain || '', it.tags.join(' '), it.fileName || '', it.ocr || ''].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  // ---------- render ----------
+  function buildSidebar(){
+    navScroll.innerHTML = NAV.map(group => `
+      <div class="nav-group">
+        ${group.label ? `<div class="nav-label">${group.label}</div>` : ''}
+        ${group.items.map(it => `
+          <button class="nav-item${state.filter===it.id?' active':''}" data-filter="${esc(it.id)}">
+            ${it.dot ? `<i class="nav-dot" style="--c:${it.dot}"></i>` : `<span class="nav-ico">${ICONS[it.icon] || ICONS.tag}</span>`}
+            <span class="nav-text">${it.hash ? '# ' : ''}${esc(it.label)}</span>
+            <span class="count">${it.count}</span>
+          </button>`).join('')}
+      </div>`).join('');
+  }
+
+  function syncNav(){
+    navScroll.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.filter === state.filter));
+  }
+
+  function mediaFor(it){
+    if(it.type === 'image') return SVG[it.thumb] || '';
+    if(it.type === 'link') return `${SVG[it.thumb] || ''}<span class="link-domain">${ICONS.globe}<span>${esc(it.domain)}</span></span>`;
+    if(it.type === 'text') return `<div class="text-media"><span class="lang">${esc(it.lang || 'TEXT')}</span><div class="mono">${esc(it.text || '')}</div></div>`;
+    return `<div class="file-media"><div class="file-badge" style="--c:${it.extColor}">${esc(it.ext)}</div><span class="file-name">${esc(it.fileName || it.title)}</span></div>`;
+  }
+
+  function cardHTML(it){
+    const sel = it.id === state.selectedId ? ' selected' : '';
+    return `<article class="clip${sel}" data-id="${it.id}" tabindex="0" role="button" aria-label="${esc(it.title)}">
+      <div class="clip-media">
+        ${mediaFor(it)}
+        <span class="type-chip">${ICONS[it.type]}<span>${TYPE_LABEL[it.type]}</span></span>
+        <div class="clip-actions">
+          <button class="icon-btn${it.starred?' on':''}" data-act="star" title="${it.starred?'取消收藏':'收藏'}" aria-label="收藏">${ICONS.star}</button>
+          <button class="icon-btn" data-act="copy" title="复制" aria-label="复制">${ICONS.copy}</button>
+          <button class="icon-btn" data-act="delete" title="删除" aria-label="删除">${ICONS.trash}</button>
+        </div>
+      </div>
+      <div class="clip-body">
+        <div class="clip-title">${esc(it.title)}</div>
+        <div class="clip-meta">
+          <span class="source-dot" style="--c:${it.appColor}"></span>
+          <span>${esc(it.source)}</span><span class="sep">·</span>
+          <span>${esc(it.time)}</span><span class="sep">·</span>
+          <span>${esc(it.meta)}</span>
+        </div>
+        ${it.tags.length ? `<div class="tags">${it.tags.map(t=>`<span class="tag" data-tag="${esc(t)}">#${esc(t)}</span>`).join('')}</div>` : ''}
+      </div>
+    </article>`;
+  }
+
+  function metaFor(f){
+    if(FILTER_META[f]) return FILTER_META[f];
+    if(f.startsWith('tag:')) return {title:'# '+f.slice(4),sub:'按标签聚合'};
+    if(f.startsWith('source:')) return {title:f.slice(7),sub:'按来源应用'};
+    if(f.startsWith('time:')) return {title:DAY_LABEL[f.slice(5)] || f,sub:'按时间归档'};
+    return {title:'全部内容',sub:''};
+  }
+
+  function renderMain(){
+    const list = DATA.filter(matches);
+    if(!list.some(i => i.id === state.selectedId)) state.selectedId = list.length ? list[0].id : null;
+
+    const m = metaFor(state.filter);
+    let title = m.title;
+    let sub = m.sub || '';
+    if(state.query){
+      title = '搜索结果';
+      sub = `“${state.query}” · ${list.length} 条示例`;
+    }
+
+    mainHead.innerHTML = `
+      <div class="head-title">
+        <h1>${esc(title)}</h1>
+        <p class="sub">${esc(sub)}</p>
+      </div>
+      <div class="head-tools">
+        <div class="seg" role="group" aria-label="视图切换">
+          <button data-view="grid" class="${state.view==='grid'?'on':''}" aria-pressed="${state.view==='grid'}" title="网格视图">${ICONS.grid}</button>
+          <button data-view="list" class="${state.view==='list'?'on':''}" aria-pressed="${state.view==='list'}" title="列表视图">${ICONS.list}</button>
+        </div>
+        <button class="btn sort-btn" id="sortBtn" title="切换排序">${state.sort==='new'?'最近优先':'最早优先'} ${ICONS.chevron}</button>
+      </div>`;
+
+    mainEl.classList.toggle('list', state.view === 'list');
+
+    chipsEl.innerHTML = CHIPS.map(c => `<button class="chip${state.filter===c.id?' active':''}" data-chip="${c.id}">${c.label}</button>`).join('');
+
+    const order = state.sort === 'new' ? ['today','yesterday','earlier'] : ['earlier','yesterday','today'];
+    let html = '';
+    for(const d of order){
+      let arr = list.filter(i => i.day === d);
+      if(!arr.length) continue;
+      if(state.sort === 'old') arr = arr.slice().reverse();
+      html += `<section class="day-group">
+        <div class="day-head"><span>${DAY_LABEL[d]}</span><span class="day-line"></span><span class="day-count">${arr.length} 条</span></div>
+        <div class="grid">${arr.map(cardHTML).join('')}</div>
+      </section>`;
+    }
+    groupsEl.innerHTML = html || `<div class="empty">
+      <div class="empty-ico">${ICONS.search}</div>
+      <h2>没有找到内容</h2>
+      <p>换个关键词，或切换到其他分类看看。所有内容都只保存在本机。</p>
+      <button class="btn" data-reset="1">清除筛选</button>
+    </div>`;
+  }
+
+  function renderInspector(){
+    const it = DATA.find(x => x.id === state.selectedId);
+    if(!it){
+      inspectorEl.innerHTML = `<div class="insp-empty">
+        <div class="empty-ico">${ICONS.spark}</div>
+        <h2>选择一条内容</h2>
+        <p>点击任意卡片，在这里查看大图、链接信息、文本全文与来源。</p>
+      </div>`;
+      return;
+    }
+
+    let preview;
+    if(it.type === 'image' || it.type === 'link'){
+      preview = `<div class="insp-preview">${mediaFor(it)}</div>`;
+    } else if(it.type === 'text'){
+      preview = `<div class="insp-text">${esc(it.text || '')}</div>`;
+    } else {
+      preview = `<div class="insp-preview">${mediaFor(it)}</div>`;
+    }
+
+    const rows = [];
+    rows.push(['类型', TYPE_LABEL[it.type]]);
+    rows.push(['来源', `<span class="meta-app"><i style="--c:${it.appColor}"></i>${esc(it.source)}</span>`]);
+    rows.push(['时间', `${DAY_LABEL[it.day]} ${esc(it.time)}`]);
+    if(it.type === 'image'){ rows.push(['尺寸', esc(it.meta)]); rows.push(['大小', esc(it.size || '—')]); }
+    if(it.type === 'link'){ rows.push(['域名', esc(it.domain)]); }
+    if(it.type === 'text'){ rows.push(['格式', esc(it.lang || 'TEXT')]); rows.push(['长度', esc(it.meta)]); }
+    if(it.type === 'file'){ rows.push(['文件名', esc(it.fileName || it.title)]); rows.push(['大小', esc(it.size || it.meta)]); }
+    rows.push(['去重命中', `${it.hits || 0} 次 · 未重复落库`]);
+
+    const metaRows = rows.map(([k,v]) => `<div class="meta-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+
+    inspectorEl.innerHTML = `
+      <div class="insp-head">
+        <span class="insp-title">预览</span>
+        <button class="insp-close" data-pact="close" title="关闭预览" aria-label="关闭预览">${ICONS.close}</button>
+      </div>
+      ${preview}
+      <div class="insp-body">
+        <div class="insp-name">${esc(it.title)}</div>
+        <div class="insp-actions">
+          <button class="btn primary" data-pact="copy">${ICONS.copy} 复制</button>
+          <button class="btn" data-pact="open">${ICONS.external} 打开</button>
+          <button class="btn icon" data-pact="star" title="${it.starred?'取消收藏':'收藏'}" aria-label="收藏">${ICONS.star}</button>
+        </div>
+        ${it.type === 'link' && it.url ? `<div class="url-box" data-pact="copy-url" title="点击复制链接">${ICONS.link}<span>${esc(it.url)}</span></div>` : ''}
+        ${it.type === 'image' && it.ocr ? `<div class="insp-section">
+          <div class="insp-section-title">识别文字 <span class="tiny">OCR · 本地</span></div>
+          <p class="ocr">${esc(it.ocr)}</p>
+        </div>` : ''}
+        <div class="insp-section">
+          <div class="insp-section-title">属性</div>
+          <dl class="meta">${metaRows}</dl>
+        </div>
+        <div class="insp-section">
+          <div class="insp-section-title">标签</div>
+          <div class="insp-tags">
+            ${it.tags.map(t => `<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}
+            <button class="tag add" data-pact="tag">${ICONS.plus} 标签</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function render(){
+    syncNav();
+    renderMain();
+    renderInspector();
+  }
+
+  function selectItem(id){
+    state.selectedId = id;
+    document.querySelectorAll('.clip').forEach(el => el.classList.toggle('selected', el.dataset.id === id));
+    renderInspector();
+    if(window.matchMedia('(max-width:1020px)').matches){
+      inspectorEl.classList.add('open');
+    }
+  }
+
+  // ---------- actions ----------
+  function copyText(text, note){
+    if(!text) { toast('这条内容没有可复制的文本'); return; }
+    try{
+      navigator.clipboard.writeText(text).then(
+        () => { toast(note || '已复制到剪贴板'); resetCapture(); },
+        () => toast('复制被浏览器拦截，请手动选择文本')
+      );
+    }catch(e){
+      toast('复制被浏览器拦截，请手动选择文本');
+    }
+  }
+
+  function copyItem(it){
+    if(it.type === 'image' || it.type === 'file'){
+      toast(it.type === 'image' ? '原型演示 · 图片已复制' : '原型演示 · 文件已复制');
+      resetCapture();
+      return;
+    }
+    copyText(it.url || it.text || it.title);
+  }
+
+  function toggleStar(it){
+    it.starred = !it.starred;
+    toast(it.starred ? '已收藏' : '已取消收藏');
+    renderMain();
+    renderInspector();
+  }
+
+  function deleteItem(id){
+    const idx = DATA.findIndex(x => x.id === id);
+    if(idx < 0) return;
+    DATA.splice(idx, 1);
+    if(state.selectedId === id){
+      const next = DATA[idx] || DATA[idx-1] || null;
+      state.selectedId = next ? next.id : null;
+    }
+    toast('已删除 1 条内容');
+    renderMain();
+    renderInspector();
+  }
+
+  function handleAct(act, id){
+    const it = DATA.find(x => x.id === id);
+    if(!it) return;
+    if(act === 'star') toggleStar(it);
+    else if(act === 'copy') copyItem(it);
+    else if(act === 'delete') deleteItem(it);
+  }
+
+  // ---------- quick panel ----------
+  let quickSel = 0;
+
+  function thumbSmall(it){
+    if(it.type === 'image' || it.type === 'link') return SVG[it.thumb] || '';
+    if(it.type === 'text') return `<div class="mini-text">${ICONS.text}</div>`;
+    return `<div class="mini-file" style="--c:${it.extColor}">${esc(it.ext)}</div>`;
+  }
+
+  function quickResults(){
+    const q = quickInput.value.trim().toLowerCase();
+    return DATA.filter(it => {
+      if(!q) return true;
+      const hay = [it.title, it.source, it.text || '', it.domain || '', it.tags.join(' '), it.fileName || ''].join(' ').toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 8);
+  }
+
+  function renderQuick(){
+    const list = quickResults();
+    quickSel = Math.min(quickSel, Math.max(0, list.length - 1));
+    if(!list.length){
+      quickList.innerHTML = `<div class="quick-empty">没有匹配的内容</div>`;
+      return;
+    }
+    quickList.innerHTML = list.map((it, i) => `
+      <div class="quick-row${i===quickSel?' sel':''}" data-qid="${it.id}">
+        <div class="quick-thumb">${thumbSmall(it)}</div>
+        <div class="quick-info">
+          <div class="quick-name">${esc(it.title)}</div>
+          <div class="quick-sub">${TYPE_LABEL[it.type]} · ${esc(it.source)} · ${esc(it.time)}</div>
+        </div>
+        <span class="quick-type">${ICONS[it.type]}</span>
+      </div>`).join('');
+  }
+
+  function openQuick(){
+    quickOverlay.hidden = false;
+    quickInput.value = '';
+    quickSel = 0;
+    renderQuick();
+    setTimeout(()=>quickInput.focus(), 20);
+  }
+  function closeQuick(){ quickOverlay.hidden = true; }
+
+  // ---------- capture ticker ----------
+  let captureSecs = 2;
+  function resetCapture(){ captureSecs = 0; }
+  setInterval(()=>{
+    captureSecs++;
+    const el = document.getElementById('lastCapture');
+    if(el) el.textContent = captureSecs < 60 ? captureSecs + ' 秒前' : Math.floor(captureSecs/60) + ' 分钟前';
+  }, 1000);
+
+  // ---------- theme ----------
+  const root = document.documentElement;
+  try{
+    const saved = localStorage.getItem('clipnest-theme');
+    if(saved) root.dataset.theme = saved;
+  }catch(e){}
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  function syncThemeIcon(){ themeBtn.innerHTML = isDark() ? ICONS.sun : ICONS.moon; }
+  themeBtn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try{ localStorage.setItem('clipnest-theme', next); }catch(e){}
+    syncThemeIcon();
+  });
+
+  // ---------- bindings ----------
+  $('#searchIco').innerHTML = ICONS.search;
+  $('#quickIco').innerHTML = ICONS.search;
+  quickBtn.innerHTML = ICONS.spark;
+  syncThemeIcon();
+
+  buildSidebar();
+
+  navScroll.addEventListener('click', (e) => {
+    const btn = e.target.closest('.nav-item');
+    if(!btn) return;
+    state.filter = btn.dataset.filter;
+    state.query = '';
+    globalSearch.value = '';
+    render();
+  });
+
+  mainEl.addEventListener('click', (e) => {
+    const viewBtn = e.target.closest('[data-view]');
+    if(viewBtn){ state.view = viewBtn.dataset.view; renderMain(); return; }
+    if(e.target.closest('#sortBtn')){ state.sort = state.sort === 'new' ? 'old' : 'new'; renderMain(); return; }
+    if(e.target.closest('[data-reset]')){ state.filter='all'; state.query=''; globalSearch.value=''; render(); return; }
+    const chip = e.target.closest('[data-chip]');
+    if(chip){ state.filter = chip.dataset.chip; render(); return; }
+    const act = e.target.closest('[data-act]');
+    if(act){ e.stopPropagation(); handleAct(act.dataset.act, act.closest('.clip').dataset.id); return; }
+    const tag = e.target.closest('.tag');
+    if(tag){ e.stopPropagation(); state.filter = 'tag:' + tag.dataset.tag; state.query=''; globalSearch.value=''; render(); return; }
+    const card = e.target.closest('.clip');
+    if(card) selectItem(card.dataset.id);
+  });
+
+  mainEl.addEventListener('keydown', (e) => {
+    const card = e.target.closest('.clip');
+    if(!card) return;
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); selectItem(card.dataset.id); }
+  });
+
+  inspectorEl.addEventListener('click', (e) => {
+    const tag = e.target.closest('.tag');
+    if(tag && !tag.hasAttribute('data-pact')){ state.filter = 'tag:' + tag.dataset.tag; state.query=''; globalSearch.value=''; render(); return; }
+    const btn = e.target.closest('[data-pact]');
+    if(!btn) return;
+    const it = DATA.find(x => x.id === state.selectedId);
+    const pact = btn.dataset.pact;
+    if(pact === 'close') inspectorEl.classList.remove('open');
+    else if(pact === 'copy'){ if(it) copyItem(it); }
+    else if(pact === 'open'){ if(it) toast(`原型演示 · 将在 ${it.source} 中打开`); }
+    else if(pact === 'star'){ if(it) toggleStar(it); }
+    else if(pact === 'copy-url'){ if(it) copyText(it.url, '链接已复制'); }
+    else if(pact === 'tag'){ if(it){ if(!it.tags.includes('未分类')) it.tags.push('未分类'); toast('已添加标签 #未分类'); renderInspector(); renderMain(); } }
+  });
+
+  globalSearch.addEventListener('input', () => {
+    state.query = globalSearch.value.trim();
+    renderMain();
+  });
+
+  quickBtn.addEventListener('click', openQuick);
+  quickOverlay.addEventListener('click', (e) => {
+    if(e.target === quickOverlay) closeQuick();
+  });
+  quickInput.addEventListener('input', () => { quickSel = 0; renderQuick(); });
+
+  quickList.addEventListener('click', (e) => {
+    const row = e.target.closest('.quick-row');
+    if(!row) return;
+    const it = DATA.find(x => x.id === row.dataset.qid);
+    if(it){ copyItem(it); }
+    closeQuick();
+  });
+
+  quickInput.addEventListener('keydown', (e) => {
+    const list = quickResults();
+    if(e.key === 'ArrowDown'){ e.preventDefault(); quickSel = Math.min(quickSel + 1, list.length - 1); renderQuick(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); quickSel = Math.max(quickSel - 1, 0); renderQuick(); }
+    else if(e.key === 'Enter'){ e.preventDefault(); const it = list[quickSel]; if(it){ copyItem(it); closeQuick(); } }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault();
+      globalSearch.focus();
+      globalSearch.select();
+    }
+    if(e.ctrlKey && e.altKey && e.code === 'Space'){
+      e.preventDefault();
+      if(quickOverlay.hidden) openQuick(); else closeQuick();
+    }
+    if(e.key === 'Escape'){
+      if(!quickOverlay.hidden) closeQuick();
+      else inspectorEl.classList.remove('open');
+    }
+  });
+
+  appEl.querySelectorAll('[data-win]').forEach(btn => {
+    btn.addEventListener('click', () => toast('原型演示 · 窗口控制未启用'));
+  });
+
+  // ---------- boot ----------
+  render();
+})();
+</script>

@@ -1,0 +1,67 @@
+Image: D:/Company/数据/20261126 文件随手存/main-preview.png
+File size: 59,483 bytes
+Working set before: 26 MB
+Model load: 452 ms
+Working set after load: 26 MB
+Pixels: 1200x780, stride=4800
+OCR time: 501 ms
+Working set after OCR: 26 MB
+Lines: 56
+Text length: 476
+----- TEXT -----
+随手存·ClipNest
+0
+×
+西
+随手存
+搜索图片、链接、文本..
+•监听中
+快速面板ctrl+Alt+Space
+设置
+CLIPWEST
+内容
+全部内容
+预览
+全全部内容
+按最近使用排序
+1条
+随手存 M2 测试：标签、来源与时间筛选
+★收藏
+随手存M2 测试：标签、来源与时间筛选
+文茶
+随手存M2 测试：标签、来源与时间筛选
+美型
+ClipNest -09:58·20字
+图图片
+#test
+链连接
+文文本
+件文件
+随手存M2 测试：标签，来源与时间筛选
+标笠
+文本· ClipNest · 2026-11-26 09:58:31
+SHA-256 821bf24c15da..·命中 e次·20字
+# test
+标签
+#test x
+来源
+● ClipNest
+输入标签后按 Enter
+添加
+时间
+复制
+☆收藏
+打开
+删除
+4今天
+1
+存储
+1条记录
+去重命中0次
+本地存储
+241.2 KB
+本地SQLite ·WAL 模式
+●已捕获文本·随手存 M2 测试：标签、来源与时间筛选
+1条·去重命中 0次·241.2 KB
+T
+数据仅存本机

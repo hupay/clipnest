@@ -1,0 +1,36 @@
+# .NET 构建产物
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.cache
+
+# 本地构建输出目录（由 CI 重新构建生成）
+dist/
+
+# NuGet 下载包缓存（OCR 评估用的 .nupkg 不入库）
+tools/ocr-eval/packages/*.nupkg
+
+# IDE / 系统
+.vs/
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 本地数据与日志
+*.log
+*.db
+*.db-wal
+*.db-shm
+config.json
+
+# WorkBuddy 本地项目数据（含内部记录，不入库）
+.workbuddy/
