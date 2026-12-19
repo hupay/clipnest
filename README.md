@@ -17,9 +17,21 @@ Windows 桌面剪贴板实时仓库：图片、链接、文本、文件在复制
 | `tools/make-icon.ps1` | 图标生成脚本 |
 | `build.ps1` / `publish.ps1` | 一键构建 / 单文件发布脚本 |
 
-> 构建产物（`dist/`）、截图与本地数据不纳入源码仓库；Windows 可执行文件请从 [Releases](../../releases) 下载，或在本地按「构建与输出」小节生成。
+> 构建产物（`dist/`）与本地数据不纳入源码仓库；程序界面截图见 [`docs/screenshots/`](docs/screenshots/)。Windows 可执行文件请从 [Releases](../../releases) 下载，或在本地按「构建与输出」小节生成。
 
 设计文档与原型直接用浏览器打开，无需构建。
+
+## 界面预览
+
+以下截图来自 Windows 本机运行（截图存于 [`docs/screenshots/`](docs/screenshots/)）。
+
+**主窗口 · 列表视图** — 左侧按内容 / 类型 / 来源 / 时间筛选，中间条目列表，右侧预览与标签 / 项目归档：
+
+![主窗口列表视图](docs/screenshots/01-主窗口-列表视图.png)
+
+**空状态** — 全新数据库的初始界面（中的提示引导手动捕获）：
+
+![空状态](docs/screenshots/02-空状态.png)
 
 ## 核心结论
 
